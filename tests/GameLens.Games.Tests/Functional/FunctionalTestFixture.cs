@@ -9,9 +9,7 @@ namespace GameLens.Games.Tests.Functional;
 
 public sealed class FunctionalTestFixture : IAsyncLifetime
 {
-    private const string EmulatorImage = "mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest";
-
-    private readonly CosmosDbContainer _container = new CosmosDbBuilder(EmulatorImage).Build();
+    private readonly CosmosDbContainer _container = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest").Build();
     private IHost? _host;
 
     public IServiceProvider Services => _host!.Services;
