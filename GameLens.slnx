@@ -8,6 +8,7 @@
     <Project Path="src/GameLens.Api/GameLens.Api.csproj" Id="31086971-5908-4f24-a861-031661ee3172" />
     <Project Path="src/GameLens.AppHost/GameLens.AppHost.csproj" Id="edacd786-f4be-4114-b63a-0d773c110f06" />
     <Project Path="src/GameLens.ServiceDefaults/GameLens.ServiceDefaults.csproj" Id="d36cf6d9-d0a8-45c8-9ace-9b9b3fd592d2" />
+    <Project Path="tests/GameLens.Api.Tests/GameLens.Api.Tests.csproj" Id="68a34374-b95c-45d4-a467-986a3445a6b6" />
   </Folder>
   <Folder Name="/__Solution Items/">
     <File Path=".editorconfig" />
