@@ -1,3 +1,5 @@
+using GameLens.Api.Apis;
+using GameLens.Games;
 using GameLens.ServiceDefaults;
 using Microsoft.OpenApi;
 using Scalar.AspNetCore;
@@ -26,6 +28,8 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
+builder.AddGamesModuleServices();
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
@@ -33,5 +37,7 @@ app.MapDefaultEndpoints();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.Map("/", () => Results.Redirect("/scalar"));
+
+app.MapGamesApi();
 
 await app.RunAsync();
