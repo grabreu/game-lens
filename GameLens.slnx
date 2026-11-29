@@ -2,6 +2,7 @@
   <Folder Name="/Games Module/">
     <Project Path="src/GameLens.Games.Contracts/GameLens.Games.Contracts.csproj" Id="4e9a55c1-92e0-4931-89bd-8fb7a4944de1" />
     <Project Path="src/GameLens.Games/GameLens.Games.csproj" Id="0946ddb4-f47e-4b9a-a519-49aeee26fa5a" />
+    <Project Path="tests/GameLens.Games.Tests/GameLens.Games.Tests.csproj" Id="e728ecef-6c95-4808-8021-bf6d7167f9ea" />
   </Folder>
   <Folder Name="/_Host/">
     <Project Path="src/GameLens.Api/GameLens.Api.csproj" Id="31086971-5908-4f24-a861-031661ee3172" />
