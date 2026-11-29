@@ -17,13 +17,15 @@ public static class GamesModuleExtensions
         builder.Services.AddOptions<CosmosOptions>()
             .BindConfiguration(CosmosOptions.SectionName)
             .ValidateDataAnnotations()
-            .Validate(options => options.HasConnection, "Set Cosmos:ConnectionString (emulator) or Cosmos:Endpoint (Azure)")
+            .Validate(
+                options => options.HasConnection,
+                "Set Cosmos:ConnectionString (emulator) or Cosmos:Endpoint (Azure)")
             .ValidateOnStart();
 
         builder.Services.AddSingleton(sp =>
         {
             var options = sp.GetRequiredService<IOptions<CosmosOptions>>().Value;
-            var hasConnectionString = !string.IsNullOrEmpty(options.ConnectionString);
+            var hasConnectionString = !string.IsNullOrWhiteSpace(options.ConnectionString);
 
             var clientOptions = new CosmosClientOptions
             {
