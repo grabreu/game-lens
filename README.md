@@ -20,7 +20,7 @@ Planned: Azure OpenAI embeddings, Azure App Service. TODO: confirm and document 
 | Method | Route | Result |
 |--------|-------|--------|
 | `POST` | `/games` | `201` with the created game and a `Location` header; `400` on validation errors |
-| `GET` | `/games/{gameId}` | `200` with the game; `400` on validation errors; `404` if not found |
+| `GET` | `/games/{gameId}` | `200` with the game; `400` for an empty id; `404` if not found or if the id is not a GUID |
 
 A game is `{ "id": "<guid>", "title": "<string>" }`. The request body of `POST /games` is `{ "title": "<string, required, max 200>" }`. The Scalar UI at `/` lists them.
 
