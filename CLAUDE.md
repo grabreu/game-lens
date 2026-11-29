@@ -48,16 +48,23 @@ Not onboarding material; keep it concise and skimmable.
 - `src/GameLens.Api`: Minimal API host (OpenAPI document and Scalar UI).
 - `src/GameLens.AppHost`: Aspire AppHost that orchestrates the API.
 - `src/GameLens.ServiceDefaults`: shared Aspire defaults (telemetry, health checks, resilience, service discovery).
-- `src/GameLens.Games`: games module implementation.
-- `src/GameLens.Games.Contracts`: games module public contracts.
-- `tests/`: test projects (none yet).
+- `src/GameLens.Games`: games module implementation (features by slice under `Features/`, Cosmos access under `Data/`, registered by `AddGamesModuleServices`).
+- `src/GameLens.Games.Contracts`: games module public contracts (`GameDto`).
+- `tests/GameLens.Games.Tests`: xUnit v3 tests for the games module. `Unit/` covers validators; `Functional/` sends commands and queries through Mediator against a Cosmos DB emulator container (Testcontainers, needs Docker) shared by all functional tests via `FunctionalTestFixture`. Both mirror `Features/<Feature>/`.
+
+Each feature is a slice (`Command` or `Query`, handler, validator) dispatched with Mediator from the endpoint in `GameLens.Api/Apis`. `ValidationBehavior` runs the FluentValidation validators and handlers return Desfecho `Result<GameDto>`, mapping the stored `Game` model to the DTO in the handler; results are mapped to HTTP by Desfecho.AspNetCore.
 
 Target framework, nullable, and implicit usings come from `Directory.Build.props`; package versions come from `Directory.Packages.props`.
 
+### Configuration
+
+The API reads the `Cosmos` section (`DatabaseName`, `GamesContainerName`, and `ConnectionString` or `Endpoint`). All keys are listed in `src/GameLens.Api/appsettings.json`; the AppHost injects `Cosmos__ConnectionString` for the emulator. `ConnectionString` selects Gateway mode (the emulator only supports it); `Endpoint` uses `DefaultAzureCredential` with Direct mode (not verified against Azure yet).
+
 ### Validation
 
-Run `dotnet build GameLens.slnx` and `dotnet format GameLens.slnx --verify-no-changes` before considering a change done. TODO: add the test command and the CI workflow (`.github/workflows/ci.yml`) once they exist.
+Run `dotnet restore`, `dotnet format --no-restore --verify-no-changes --severity info`, `dotnet build --no-restore -c Release` and `dotnet test --no-build -c Release` (needs Docker) before considering a change done; CI (`.github/workflows/ci.yml`) runs the same on push/PR to `main`.
 
 ### Open Questions
 
-- TODO: Mediator vs calling the handler directly from the endpoint, FluentValidation, Desfecho.
+- TODO: whether the Cosmos database and container are created by Bicep in Azure (the AppHost creates them locally).
+- TODO: a separate HTTP response type, only if the API shape diverges from the module contract (endpoints return `GameDto` directly for now).
