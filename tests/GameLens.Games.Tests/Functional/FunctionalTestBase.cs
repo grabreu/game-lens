@@ -28,7 +28,10 @@ public abstract class FunctionalTestBase(FunctionalTestFixture fixture)
         var containers = fixture.Services.GetRequiredService<CosmosContainers>();
 
         var key = id.ToString();
-        var response = await containers.Games.ReadItemAsync<Game>(key, new PartitionKey(key), cancellationToken: TestContext.Current.CancellationToken);
+        var response = await containers.Games.ReadItemAsync<Game>(
+            key,
+            new PartitionKey(key),
+            cancellationToken: TestContext.Current.CancellationToken);
         return response.Resource;
     }
 
@@ -42,7 +45,10 @@ public abstract class FunctionalTestBase(FunctionalTestFixture fixture)
             Title = title
         };
 
-        await containers.Games.CreateItemAsync(game, new PartitionKey(game.Id.ToString()), cancellationToken: TestContext.Current.CancellationToken);
+        await containers.Games.CreateItemAsync(
+            game,
+            new PartitionKey(game.Id.ToString()),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         return game;
     }

@@ -10,7 +10,8 @@ namespace GameLens.Api.Tests.Acceptance;
 [Binding]
 public sealed class AcceptanceTestHooks(ScenarioContext scenarioContext)
 {
-    private static readonly CosmosDbContainer s_container = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest").Build();
+    private static readonly CosmosDbContainer s_container =
+        new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest").Build();
     private static AcceptanceTestFactory s_factory = null!;
 
     [BeforeTestRun]

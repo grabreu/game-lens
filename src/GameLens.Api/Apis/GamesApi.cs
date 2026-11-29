@@ -31,9 +31,13 @@ public static class GamesApi
         return app;
     }
 
-    private static ValueTask<IResult> CreateGame(CreateGameRequest request, ISender sender, CancellationToken cancellationToken)
+    private static ValueTask<IResult> CreateGame(
+        CreateGameRequest request,
+        ISender sender,
+        CancellationToken cancellationToken)
     {
-        return sender.Send(new CreateGameCommand(request.Title), cancellationToken).ToCreated(game => $"/games/{game.Id}");
+        return sender.Send(new CreateGameCommand(request.Title), cancellationToken)
+            .ToCreated(game => $"/games/{game.Id}");
     }
 
     private static ValueTask<IResult> GetGame(Guid gameId, ISender sender, CancellationToken cancellationToken)

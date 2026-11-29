@@ -17,7 +17,10 @@ public sealed class CreateGameHandler(CosmosContainers containers) : ICommandHan
             Title = command.Title
         };
 
-        await containers.Games.CreateItemAsync(game, new PartitionKey(game.Id.ToString()), cancellationToken: cancellationToken);
+        await containers.Games.CreateItemAsync(
+            game,
+            new PartitionKey(game.Id.ToString()),
+            cancellationToken: cancellationToken);
 
         return new GameDto(game.Id, game.Title);
     }

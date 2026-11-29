@@ -16,7 +16,10 @@ public sealed class GetGameHandler(CosmosContainers containers) : IQueryHandler<
 
         try
         {
-            var response = await containers.Games.ReadItemAsync<Game>(id, new PartitionKey(id), cancellationToken: cancellationToken);
+            var response = await containers.Games.ReadItemAsync<Game>(
+                id,
+                new PartitionKey(id),
+                cancellationToken: cancellationToken);
             var game = response.Resource;
             return new GameDto(game.Id, game.Title);
         }
