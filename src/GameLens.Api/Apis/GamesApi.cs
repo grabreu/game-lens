@@ -40,6 +40,6 @@ public static class GamesApi
     {
         return sender.Send(new GetGameQuery(gameId), cancellationToken).ToOk();
     }
-
-    public record CreateGameRequest(string Title);
 }
+
+public record CreateGameRequest(string Title);
