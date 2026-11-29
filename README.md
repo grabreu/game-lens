@@ -34,7 +34,7 @@ dotnet run --project src/GameLens.AppHost --launch-profile https
 
 ## Tests
 
-Requires Docker: the functional tests start a Cosmos DB emulator container.
+Requires Docker: the functional and acceptance tests start a Cosmos DB emulator container.
 
 ```powershell
 dotnet test

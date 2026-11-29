@@ -51,6 +51,7 @@ Not onboarding material; keep it concise and skimmable.
 - `src/GameLens.Games`: games module implementation (features by slice under `Features/`, Cosmos access under `Data/`, registered by `AddGamesModuleServices`).
 - `src/GameLens.Games.Contracts`: games module public contracts (`GameDto`).
 - `tests/GameLens.Games.Tests`: xUnit v3 tests for the games module. `Unit/` covers validators; `Functional/` sends commands and queries through Mediator against a Cosmos DB emulator container (Testcontainers, needs Docker) shared by all functional tests via `FunctionalTestFixture`. Both mirror `Features/<Feature>/`.
+- `tests/GameLens.Api.Tests`: acceptance tests for the API over HTTP with Reqnroll (Gherkin) on xUnit v3. Features live in `Acceptance/Features/`, step definitions in `Acceptance/Steps/` (`Common/` for shared steps, `Games/` split into Given, When and Then). `AcceptanceTestHooks` starts one Cosmos DB emulator container (Testcontainers, needs Docker) and one `AcceptanceTestFactory` for the whole run. Generated `*.feature.cs` files are git-ignored.
 
 Each feature is a slice (`Command` or `Query`, handler, validator) dispatched with Mediator from the endpoint in `GameLens.Api/Apis`. `ValidationBehavior` runs the FluentValidation validators and handlers return Desfecho `Result<GameDto>`, mapping the stored `Game` model to the DTO in the handler; results are mapped to HTTP by Desfecho.AspNetCore.
 
