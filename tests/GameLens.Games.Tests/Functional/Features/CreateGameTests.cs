@@ -9,9 +9,11 @@ public sealed class CreateGameTests(FunctionalTestFixture fixture) : FunctionalT
     private readonly CreateGameCommand _validCommand = new(
         "Dark Souls 3",
         "Challenging action RPG set in a decaying world.",
+        2016,
         ["action rpg", "soulslike"],
         ["pc", "ps4"],
-        2016);
+        ["fromsoftware"],
+        ["bandai namco"]);
 
     [Fact]
     public async Task Send_ShouldSaveGame_WhenCommandIsValid()
@@ -28,9 +30,11 @@ public sealed class CreateGameTests(FunctionalTestFixture fixture) : FunctionalT
         var savedGame = await GetSavedGameAsync(result.Value.Id);
         savedGame.Title.ShouldBe(command.Title);
         savedGame.Description.ShouldBe(command.Description);
+        savedGame.Year.ShouldBe(command.Year);
         savedGame.Genres.ShouldBe(command.Genres);
         savedGame.Platforms.ShouldBe(command.Platforms);
-        savedGame.Year.ShouldBe(command.Year);
+        savedGame.Developers.ShouldBe(command.Developers);
+        savedGame.Publishers.ShouldBe(command.Publishers);
     }
 
     [Fact]
@@ -42,7 +46,9 @@ public sealed class CreateGameTests(FunctionalTestFixture fixture) : FunctionalT
             Title = "  Dark Souls 3  ",
             Description = "  Challenging action RPG.  ",
             Genres = [" Action RPG ", "action rpg", "Soulslike"],
-            Platforms = ["PC", " pc ", "PS4"]
+            Platforms = ["PC", " pc ", "PS4"],
+            Developers = [" FromSoftware ", "fromsoftware"],
+            Publishers = ["Bandai Namco", " bandai namco ", "Sony"]
         };
 
         // Act
@@ -56,6 +62,25 @@ public sealed class CreateGameTests(FunctionalTestFixture fixture) : FunctionalT
         savedGame.Description.ShouldBe("Challenging action RPG.");
         savedGame.Genres.ShouldBe(["action rpg", "soulslike"]);
         savedGame.Platforms.ShouldBe(["pc", "ps4"]);
+        savedGame.Developers.ShouldBe(["fromsoftware"]);
+        savedGame.Publishers.ShouldBe(["bandai namco", "sony"]);
+    }
+
+    [Fact]
+    public async Task Send_ShouldSaveEmptyLists_WhenDevelopersAndPublishersAreNotProvided()
+    {
+        // Arrange
+        var command = _validCommand with { Developers = null, Publishers = null };
+
+        // Act
+        var result = await SendAsync(command);
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+
+        var savedGame = await GetSavedGameAsync(result.Value.Id);
+        savedGame.Developers.ShouldBeEmpty();
+        savedGame.Publishers.ShouldBeEmpty();
     }
 
     [Fact]

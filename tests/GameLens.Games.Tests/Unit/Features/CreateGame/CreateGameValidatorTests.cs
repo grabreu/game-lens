@@ -10,9 +10,11 @@ public sealed class CreateGameValidatorTests
     private readonly CreateGameCommand _validCommand = new(
         "Dark Souls 3",
         "Challenging action RPG set in a decaying world.",
+        2016,
         ["action rpg", "soulslike"],
         ["pc", "ps4"],
-        2016);
+        ["fromsoftware"],
+        ["bandai namco"]);
 
     [Fact]
     public void Validate_ShouldHaveNoErrors_WhenCommandIsValid()
@@ -74,6 +76,45 @@ public sealed class CreateGameValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.Description);
+    }
+
+    [Fact]
+    public void Validate_ShouldHaveError_WhenYearIsNotProvided()
+    {
+        // Arrange
+        var command = _validCommand with { Year = 0 };
+
+        // Act
+        var result = _validator.TestValidate(command);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Year);
+    }
+
+    [Fact]
+    public void Validate_ShouldHaveError_WhenYearIsBeforeMinimum()
+    {
+        // Arrange
+        var command = _validCommand with { Year = 1949 };
+
+        // Act
+        var result = _validator.TestValidate(command);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Year);
+    }
+
+    [Fact]
+    public void Validate_ShouldHaveError_WhenYearIsTooFarInTheFuture()
+    {
+        // Arrange
+        var command = _validCommand with { Year = DateTime.UtcNow.Year + 6 };
+
+        // Act
+        var result = _validator.TestValidate(command);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Year);
     }
 
     [Fact]
@@ -155,41 +196,54 @@ public sealed class CreateGameValidatorTests
     }
 
     [Fact]
-    public void Validate_ShouldHaveError_WhenYearIsNotProvided()
+    public void Validate_ShouldHaveError_WhenDeveloperIsEmpty()
     {
         // Arrange
-        var command = _validCommand with { Year = 0 };
+        var command = _validCommand with { Developers = ["valid", string.Empty] };
 
         // Act
         var result = _validator.TestValidate(command);
 
         // Assert
-        result.ShouldHaveValidationErrorFor(x => x.Year);
+        result.ShouldHaveValidationErrorFor("Developers[1]");
     }
 
     [Fact]
-    public void Validate_ShouldHaveError_WhenYearIsBeforeMinimum()
+    public void Validate_ShouldHaveError_WhenDeveloperExceedsMaximumLength()
     {
         // Arrange
-        var command = _validCommand with { Year = 1949 };
+        var command = _validCommand with { Developers = [new('a', 51)] };
 
         // Act
         var result = _validator.TestValidate(command);
 
         // Assert
-        result.ShouldHaveValidationErrorFor(x => x.Year);
+        result.ShouldHaveValidationErrorFor("Developers[0]");
     }
 
     [Fact]
-    public void Validate_ShouldHaveError_WhenYearIsTooFarInTheFuture()
+    public void Validate_ShouldHaveError_WhenPublisherIsEmpty()
     {
         // Arrange
-        var command = _validCommand with { Year = DateTime.UtcNow.Year + 6 };
+        var command = _validCommand with { Publishers = ["valid", string.Empty] };
 
         // Act
         var result = _validator.TestValidate(command);
 
         // Assert
-        result.ShouldHaveValidationErrorFor(x => x.Year);
+        result.ShouldHaveValidationErrorFor("Publishers[1]");
+    }
+
+    [Fact]
+    public void Validate_ShouldHaveError_WhenPublisherExceedsMaximumLength()
+    {
+        // Arrange
+        var command = _validCommand with { Publishers = [new('a', 51)] };
+
+        // Act
+        var result = _validator.TestValidate(command);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor("Publishers[0]");
     }
 }

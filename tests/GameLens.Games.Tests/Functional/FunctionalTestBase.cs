@@ -44,9 +44,11 @@ public abstract class FunctionalTestBase(FunctionalTestFixture fixture)
             Id = Guid.CreateVersion7(),
             Title = "Elden Ring",
             Description = "Open world action RPG.",
+            Year = 2022,
             Genres = ["action rpg"],
             Platforms = ["pc", "ps5"],
-            Year = 2022
+            Developers = ["fromsoftware"],
+            Publishers = ["bandai namco", "fromsoftware"]
         };
 
         configure?.Invoke(game);

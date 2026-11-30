@@ -7,6 +7,8 @@ namespace GameLens.Games.Features.CreateGame;
 public sealed record CreateGameCommand(
     string Title,
     string Description,
+    int Year,
     IReadOnlyList<string> Genres,
     IReadOnlyList<string> Platforms,
-    int Year) : ICommand<Result<GameDto>>;
+    IReadOnlyList<string>? Developers = null,
+    IReadOnlyList<string>? Publishers = null) : ICommand<Result<GameDto>>;

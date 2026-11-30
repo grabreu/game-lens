@@ -14,6 +14,9 @@ public sealed class CreateGameValidator : AbstractValidator<CreateGameCommand>
             .NotEmpty()
             .MaximumLength(1000);
 
+        RuleFor(x => x.Year)
+            .InclusiveBetween(1950, DateTime.UtcNow.Year + 5);
+
         RuleFor(x => x.Genres)
             .NotEmpty();
 
@@ -28,7 +31,12 @@ public sealed class CreateGameValidator : AbstractValidator<CreateGameCommand>
             .NotEmpty()
             .MaximumLength(50);
 
-        RuleFor(x => x.Year)
-            .InclusiveBetween(1950, DateTime.UtcNow.Year + 5);
+        RuleForEach(x => x.Developers)
+            .NotEmpty()
+            .MaximumLength(50);
+
+        RuleForEach(x => x.Publishers)
+            .NotEmpty()
+            .MaximumLength(50);
     }
 }
