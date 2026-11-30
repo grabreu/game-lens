@@ -7,7 +7,7 @@ Scenario: A registered game can be found afterwards
   When I create the game
   Then the game should be created
   When I request the created game
-  Then the game I get should match the game I registered
+  Then the game I get should match the details I sent
 
 Scenario: A game can be registered without developers and publishers
   Given the following game data
@@ -40,6 +40,25 @@ Examples:
 Scenario: A game that is not in the catalog is not found
   Given a game that is not in the catalog
   When I request the game
+  Then the game should not be found
+
+Scenario: A game's details can be changed
+  Given the following game data
+    | Title      | Year |
+    | Dark Souls | 2011 |
+  When I create the game
+  And I change the created game to the following game data
+    | Title          | Year | Genres    | Developers   |
+    | Dark Souls III | 2016 | soulslike | fromsoftware |
+  Then the game should be updated
+  When I request the created game
+  Then the game I get should match the details I sent
+
+Scenario: A game that is not in the catalog cannot be changed
+  Given a game that is not in the catalog
+  When I change the game to the following game data
+    | Title      |
+    | Dark Souls |
   Then the game should not be found
 
 Scenario: A deleted game can no longer be found
