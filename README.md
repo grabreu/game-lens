@@ -13,8 +13,8 @@ Games catalog API with search by meaning ("dark metroidvania") on Azure Cosmos D
 
 ## Features
 
-- **Catalog**: create a game and get it by id. A game has a title, description, genres, platforms and year, all required.
-- **Normalized input**: text is trimmed; genres and platforms are also lowercased and deduplicated, so they can be searched and compared reliably.
+- **Catalog**: create a game and get it by id. A game has a title, description, year, genres and platforms (all required), and optional developers and publishers.
+- **Normalized input**: text is trimmed; genres, platforms, developers and publishers are also lowercased and deduplicated, so they can be searched and compared reliably.
 - **Validation**: invalid requests return `400` with the error per field.
 
 See [docs/architecture.md](docs/architecture.md) for the domain model and the create flow, and [docs/adr/](docs/adr/) for the reasoning behind the decisions.

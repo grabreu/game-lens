@@ -22,9 +22,11 @@ public sealed class GetGameTests(FunctionalTestFixture fixture) : FunctionalTest
         result.Value.Id.ShouldBe(game.Id);
         result.Value.Title.ShouldBe(game.Title);
         result.Value.Description.ShouldBe(game.Description);
+        result.Value.Year.ShouldBe(game.Year);
         result.Value.Genres.ShouldBe(game.Genres);
         result.Value.Platforms.ShouldBe(game.Platforms);
-        result.Value.Year.ShouldBe(game.Year);
+        result.Value.Developers.ShouldBe(game.Developers);
+        result.Value.Publishers.ShouldBe(game.Publishers);
     }
 
     [Fact]

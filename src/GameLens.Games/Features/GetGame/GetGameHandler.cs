@@ -21,7 +21,15 @@ public sealed class GetGameHandler(CosmosContainers containers) : IQueryHandler<
                 new PartitionKey(id),
                 cancellationToken: cancellationToken);
             var game = response.Resource;
-            return new GameDto(game.Id, game.Title, game.Description, game.Genres, game.Platforms, game.Year);
+            return new GameDto(
+                game.Id,
+                game.Title,
+                game.Description,
+                game.Year,
+                game.Genres,
+                game.Platforms,
+                game.Developers,
+                game.Publishers);
         }
         catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {

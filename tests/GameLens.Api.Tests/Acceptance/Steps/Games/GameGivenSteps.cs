@@ -17,9 +17,11 @@ public sealed class GameGivenSteps(ScenarioContext context)
         context.Set(new CreateGameRequest(
             row["Title"],
             row["Description"],
+            string.IsNullOrWhiteSpace(row["Year"]) ? 0 : int.Parse(row["Year"]),
             ParseList(row["Genres"]),
             ParseList(row["Platforms"]),
-            string.IsNullOrWhiteSpace(row["Year"]) ? 0 : int.Parse(row["Year"])));
+            ParseList(row["Developers"]),
+            ParseList(row["Publishers"])));
     }
 
     [Given("a game exists")]
@@ -28,9 +30,11 @@ public sealed class GameGivenSteps(ScenarioContext context)
         var request = new CreateGameRequest(
             "Dark Souls",
             "Challenging action RPG set in a decaying world.",
+            2011,
             ["action rpg", "soulslike"],
             ["pc", "ps4"],
-            2011);
+            ["fromsoftware"],
+            ["bandai namco"]);
 
         var response = await _client.PostAsJsonAsync("/games", request);
 

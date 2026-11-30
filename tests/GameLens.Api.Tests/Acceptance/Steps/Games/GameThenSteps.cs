@@ -29,9 +29,11 @@ public sealed class GameThenSteps(ScenarioContext context)
         game.Id.ShouldNotBe(Guid.Empty);
         game.Title.ShouldBe(request.Title);
         game.Description.ShouldBe(request.Description);
+        game.Year.ShouldBe(request.Year);
         game.Genres.ShouldBe(request.Genres);
         game.Platforms.ShouldBe(request.Platforms);
-        game.Year.ShouldBe(request.Year);
+        game.Developers.ShouldBe(request.Developers ?? []);
+        game.Publishers.ShouldBe(request.Publishers ?? []);
 
         response.Headers.Location.ShouldNotBeNull();
         response.Headers.Location.OriginalString.ShouldBe($"/games/{game.Id}");
@@ -52,9 +54,11 @@ public sealed class GameThenSteps(ScenarioContext context)
         game.Id.ShouldBe(id);
         game.Title.ShouldBe(request.Title);
         game.Description.ShouldBe(request.Description);
+        game.Year.ShouldBe(request.Year);
         game.Genres.ShouldBe(request.Genres);
         game.Platforms.ShouldBe(request.Platforms);
-        game.Year.ShouldBe(request.Year);
+        game.Developers.ShouldBe(request.Developers ?? []);
+        game.Publishers.ShouldBe(request.Publishers ?? []);
     }
 
     [Then("the game should not be found")]

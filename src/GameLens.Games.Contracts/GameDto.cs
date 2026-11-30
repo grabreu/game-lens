@@ -4,6 +4,8 @@ public sealed record GameDto(
     Guid Id,
     string Title,
     string Description,
+    int Year,
     IReadOnlyList<string> Genres,
     IReadOnlyList<string> Platforms,
-    int Year);
+    IReadOnlyList<string> Developers,
+    IReadOnlyList<string> Publishers);

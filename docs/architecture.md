@@ -6,10 +6,11 @@ A game is a single Cosmos document in the `games` container; the partition key i
 
 - `title`: not empty, max 200 characters.
 - `description`: not empty, max 1000 characters.
-- `genres` and `platforms`: not empty lists, each item not empty and max 50 characters.
 - `year`: between 1950 and the current year + 5.
+- `genres` and `platforms`: not empty lists, each item not empty and max 50 characters.
+- `developers` and `publishers`: optional lists (empty when omitted); each item not empty and max 50 characters.
 
-The limits apply to the raw values. The handler then normalizes what it stores: `title` and `description` are trimmed; the items of `genres` and `platforms` are trimmed, lowercased and deduplicated.
+The limits apply to the raw values. The handler then normalizes what it stores: `title` and `description` are trimmed; the items of `genres`, `platforms`, `developers` and `publishers` are trimmed, lowercased and deduplicated.
 
 ```mermaid
 classDiagram
@@ -17,9 +18,11 @@ classDiagram
         +Guid Id
         +string Title
         +string Description
+        +int Year
         +List~string~ Genres
         +List~string~ Platforms
-        +int Year
+        +List~string~ Developers
+        +List~string~ Publishers
     }
 ```
 

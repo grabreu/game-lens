@@ -16,9 +16,11 @@ public sealed class CreateGameHandler(CosmosContainers containers) : ICommandHan
             Id = Guid.CreateVersion7(),
             Title = command.Title.Trim(),
             Description = command.Description.Trim(),
+            Year = command.Year,
             Genres = [.. Normalize(command.Genres)],
             Platforms = [.. Normalize(command.Platforms)],
-            Year = command.Year
+            Developers = [.. Normalize(command.Developers ?? [])],
+            Publishers = [.. Normalize(command.Publishers ?? [])]
         };
 
         await containers.Games.CreateItemAsync(
@@ -26,7 +28,15 @@ public sealed class CreateGameHandler(CosmosContainers containers) : ICommandHan
             new PartitionKey(game.Id.ToString()),
             cancellationToken: cancellationToken);
 
-        return new GameDto(game.Id, game.Title, game.Description, game.Genres, game.Platforms, game.Year);
+        return new GameDto(
+            game.Id,
+            game.Title,
+            game.Description,
+            game.Year,
+            game.Genres,
+            game.Platforms,
+            game.Developers,
+            game.Publishers);
     }
 
     private static string[] Normalize(IEnumerable<string> values) =>

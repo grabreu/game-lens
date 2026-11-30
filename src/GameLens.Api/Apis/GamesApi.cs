@@ -39,9 +39,11 @@ public static class GamesApi
         var command = new CreateGameCommand(
             request.Title,
             request.Description,
+            request.Year,
             request.Genres,
             request.Platforms,
-            request.Year);
+            request.Developers,
+            request.Publishers);
 
         return sender.Send(command, cancellationToken)
             .ToCreated(game => $"/games/{game.Id}");
@@ -56,6 +58,8 @@ public static class GamesApi
 public record CreateGameRequest(
     string Title,
     string Description,
+    int Year,
     IReadOnlyList<string> Genres,
     IReadOnlyList<string> Platforms,
-    int Year);
+    IReadOnlyList<string>? Developers = null,
+    IReadOnlyList<string>? Publishers = null);
