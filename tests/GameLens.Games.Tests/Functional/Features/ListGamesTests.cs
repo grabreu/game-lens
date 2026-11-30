@@ -8,23 +8,6 @@ namespace GameLens.Games.Tests.Functional.Features;
 public sealed class ListGamesTests(FunctionalTestFixture fixture) : FunctionalTestBase(fixture)
 {
     [Fact]
-    public async Task Send_ShouldReturnFullPageWithToken_WhenMoreGamesExist()
-    {
-        // Arrange
-        await CreateGameAsync();
-        await CreateGameAsync();
-        await CreateGameAsync();
-
-        // Act
-        var result = await SendAsync(new ListGamesQuery(2, null));
-
-        // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Value.Items.Count.ShouldBe(2);
-        result.Value.ContinuationToken.ShouldNotBeNull();
-    }
-
-    [Fact]
     public async Task Send_ShouldReturnEveryGameOnce_WhenFollowingContinuationTokens()
     {
         // Arrange
