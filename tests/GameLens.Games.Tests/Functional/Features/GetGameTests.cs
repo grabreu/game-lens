@@ -10,7 +10,7 @@ public sealed class GetGameTests(FunctionalTestFixture fixture) : FunctionalTest
     public async Task Send_ShouldReturnGame_WhenGameExists()
     {
         // Arrange
-        var game = await CreateGameAsync("Elden Ring");
+        var game = await CreateGameAsync();
         var query = new GetGameQuery(game.Id);
 
         // Act
@@ -21,6 +21,10 @@ public sealed class GetGameTests(FunctionalTestFixture fixture) : FunctionalTest
 
         result.Value.Id.ShouldBe(game.Id);
         result.Value.Title.ShouldBe(game.Title);
+        result.Value.Description.ShouldBe(game.Description);
+        result.Value.Genres.ShouldBe(game.Genres);
+        result.Value.Platforms.ShouldBe(game.Platforms);
+        result.Value.Year.ShouldBe(game.Year);
     }
 
     [Fact]

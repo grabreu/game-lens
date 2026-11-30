@@ -36,7 +36,14 @@ public static class GamesApi
         ISender sender,
         CancellationToken cancellationToken)
     {
-        return sender.Send(new CreateGameCommand(request.Title), cancellationToken)
+        var command = new CreateGameCommand(
+            request.Title,
+            request.Description,
+            request.Genres,
+            request.Platforms,
+            request.Year);
+
+        return sender.Send(command, cancellationToken)
             .ToCreated(game => $"/games/{game.Id}");
     }
 
@@ -46,4 +53,9 @@ public static class GamesApi
     }
 }
 
-public record CreateGameRequest(string Title);
+public record CreateGameRequest(
+    string Title,
+    string Description,
+    IReadOnlyList<string> Genres,
+    IReadOnlyList<string> Platforms,
+    int Year);
