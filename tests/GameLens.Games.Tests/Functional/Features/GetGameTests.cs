@@ -33,7 +33,7 @@ public sealed class GetGameTests(FunctionalTestFixture fixture) : FunctionalTest
     public async Task Send_ShouldReturnNotFound_WhenGameDoesNotExist()
     {
         // Arrange
-        var nonExistentGameId = Guid.NewGuid();
+        var nonExistentGameId = Guid.CreateVersion7();
         var query = new GetGameQuery(nonExistentGameId);
 
         // Act

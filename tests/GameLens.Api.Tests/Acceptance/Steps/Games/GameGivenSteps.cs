@@ -47,7 +47,7 @@ public sealed class GameGivenSteps(ScenarioContext context)
     [Given("a non existing game id")]
     public void GivenANonExistingGameId()
     {
-        context.Set(Guid.NewGuid());
+        context.Set(Guid.CreateVersion7());
     }
 
     private static string[] ParseList(string value) =>
