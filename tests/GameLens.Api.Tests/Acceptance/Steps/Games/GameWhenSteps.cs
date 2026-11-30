@@ -18,6 +18,14 @@ public sealed class GameWhenSteps(ScenarioContext context)
         context.Set(response);
     }
 
+    [When("I list the games with page size {int}")]
+    public async Task WhenIListTheGamesWithPageSize(int pageSize)
+    {
+        var response = await _client.GetAsync($"/games?pageSize={pageSize}");
+
+        context.Set(response);
+    }
+
     [When("I request the game")]
     public async Task WhenIRequestTheGame()
     {

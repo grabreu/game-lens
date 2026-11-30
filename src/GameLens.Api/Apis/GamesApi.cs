@@ -2,6 +2,7 @@ using Desfecho;
 using GameLens.Games.Contracts;
 using GameLens.Games.Features.CreateGame;
 using GameLens.Games.Features.GetGame;
+using GameLens.Games.Features.ListGames;
 using Mediator;
 
 namespace GameLens.Api.Apis;
@@ -28,6 +29,15 @@ public static class GamesApi
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status404NotFound);
 
+        group.MapGet("/", ListGames)
+            .WithName("ListGames")
+            .WithSummary("List Games")
+            .WithDescription(
+                "Lists games ordered by title, one page at a time. " +
+                "Pass the returned continuationToken to get the next page; null means the last page.")
+            .Produces<GamesPageDto>(StatusCodes.Status200OK)
+            .ProducesValidationProblem();
+
         return app;
     }
 
@@ -47,6 +57,15 @@ public static class GamesApi
 
         return sender.Send(command, cancellationToken)
             .ToCreated(game => $"/games/{game.Id}");
+    }
+
+    private static ValueTask<IResult> ListGames(
+        ISender sender,
+        CancellationToken cancellationToken,
+        int pageSize = 20,
+        string? continuationToken = null)
+    {
+        return sender.Send(new ListGamesQuery(pageSize, continuationToken), cancellationToken).ToOk();
     }
 
     private static ValueTask<IResult> GetGame(Guid gameId, ISender sender, CancellationToken cancellationToken)

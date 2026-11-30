@@ -5,7 +5,7 @@
 
 Games catalog API with search by meaning ("dark metroidvania") on Azure Cosmos DB, exposing four search engines as separate endpoints: simple, full-text, vector and hybrid.
 
-> Status: in development. Only create and get by id are implemented; the search engines are not.
+> Status: in development. Only create, get by id and list are implemented; the search engines are not.
 
 ## Tech stack
 
@@ -13,7 +13,7 @@ Games catalog API with search by meaning ("dark metroidvania") on Azure Cosmos D
 
 ## Features
 
-- **Catalog**: create a game and get it by id. A game has a title, description, year, genres and platforms (all required), and optional developers and publishers.
+- **Catalog**: create a game, get it by id and list games page by page. A game has a title, description, year, genres and platforms (all required), and optional developers and publishers.
 - **Normalized input**: text is trimmed; genres, platforms, developers and publishers are also lowercased and deduplicated, so they can be searched and compared reliably.
 - **Validation**: invalid requests return `400` with the error per field.
 
@@ -25,8 +25,9 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 |--------|-------|--------|
 | `POST` | `/games` | `201` with the created game and a `Location` header; `400` on validation errors |
 | `GET` | `/games/{gameId}` | `200` with the game; `400` for an empty id; `404` if not found or if the id is not a GUID |
+| `GET` | `/games?pageSize=&continuationToken=` | `200` with `{ items, continuationToken }`, ordered by title; `400` for a `pageSize` outside 1 to 100 or an invalid token |
 
-The request body of `POST /games` has the game fields without `id`. The Scalar UI at `/` lists the endpoints.
+The request body of `POST /games` has the game fields without `id`. `pageSize` defaults to 20; pass the returned `continuationToken` to get the next page, and `null` means the last page. The Scalar UI at `/` lists the endpoints.
 
 ## Development
 

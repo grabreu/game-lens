@@ -61,6 +61,20 @@ public sealed class GameThenSteps(ScenarioContext context)
         game.Publishers.ShouldBe(request.Publishers ?? []);
     }
 
+    [Then("a page of {int} games should be returned with more games available")]
+    public async Task ThenAPageOfGamesShouldBeReturnedWithMoreGamesAvailable(int count)
+    {
+        var response = context.Get<HttpResponseMessage>();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var page = await response.Content.ReadFromJsonAsync<GamesPageDto>();
+
+        page.ShouldNotBeNull();
+        page.Items.Count.ShouldBe(count);
+        page.ContinuationToken.ShouldNotBeNull();
+    }
+
     [Then("the game should not be found")]
     public void ThenTheGameShouldNotBeFound()
     {

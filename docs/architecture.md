@@ -53,3 +53,7 @@ sequenceDiagram
 ```
 
 `GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result.
+
+## Listing
+
+`GET /games` returns one page per request, ordered by title. It uses the Cosmos continuation token instead of page numbers or `OFFSET LIMIT`: each page costs the same RU however far the client has gone, at the price of not being able to jump to a page or count the total. The token is opaque and returned as is; `null` means the last page, and a page can hold fewer items than `pageSize` while a token is still returned, so clients follow the token until it is `null`.

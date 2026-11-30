@@ -44,6 +44,24 @@ public sealed class GameGivenSteps(ScenarioContext context)
         context.Set(game!.Id);
     }
 
+    [Given("{int} games exist")]
+    public async Task GivenGamesExist(int count)
+    {
+        for (var i = 1; i <= count; i++)
+        {
+            var request = new CreateGameRequest(
+                $"Game {i}",
+                "An action RPG.",
+                2011,
+                ["action rpg"],
+                ["pc"]);
+
+            var response = await _client.PostAsJsonAsync("/games", request);
+
+            response.EnsureSuccessStatusCode();
+        }
+    }
+
     [Given("a non existing game id")]
     public void GivenANonExistingGameId()
     {
