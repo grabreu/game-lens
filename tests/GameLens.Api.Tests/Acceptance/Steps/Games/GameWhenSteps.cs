@@ -29,6 +29,36 @@ public sealed class GameWhenSteps(ScenarioContext context)
         context.Set(response);
     }
 
+    [When("I delete the created game")]
+    public async Task WhenIDeleteTheCreatedGame()
+    {
+        var location = context.Get<HttpResponseMessage>().Headers.Location!;
+
+        context.Set(location);
+
+        var response = await _client.DeleteAsync(location);
+
+        context.Set(response);
+    }
+
+    [When("I delete the game")]
+    public async Task WhenIDeleteTheGame()
+    {
+        var id = context.Get<Guid>();
+
+        var response = await _client.DeleteAsync($"/games/{id}");
+
+        context.Set(response);
+    }
+
+    [When("I request the deleted game")]
+    public async Task WhenIRequestTheDeletedGame()
+    {
+        var response = await _client.GetAsync(context.Get<Uri>());
+
+        context.Set(response);
+    }
+
     [When("I request the game")]
     public async Task WhenIRequestTheGame()
     {

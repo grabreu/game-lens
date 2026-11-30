@@ -42,6 +42,21 @@ Scenario: A game that is not in the catalog is not found
   When I request the game
   Then the game should not be found
 
+Scenario: A deleted game can no longer be found
+  Given the following game data
+    | Title      |
+    | Dark Souls |
+  When I create the game
+  And I delete the created game
+  Then the game should be deleted
+  When I request the deleted game
+  Then the game should not be found
+
+Scenario: A game that is not in the catalog cannot be deleted
+  Given a game that is not in the catalog
+  When I delete the game
+  Then the game should not be found
+
 Scenario: Browsing the catalog page by page shows every game once
   Given 5 games exist
   When I browse the catalog 2 games at a time

@@ -52,7 +52,7 @@ sequenceDiagram
     end
 ```
 
-`GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result.
+`GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result. `DELETE /games/{gameId}` is a point delete by id with the same `404` mapping, and answers `204`.
 
 ## Listing
 

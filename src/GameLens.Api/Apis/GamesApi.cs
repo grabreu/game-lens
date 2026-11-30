@@ -3,6 +3,7 @@ using Desfecho;
 using GameLens.Api.Cursors;
 using GameLens.Games.Contracts;
 using GameLens.Games.Features.CreateGame;
+using GameLens.Games.Features.DeleteGame;
 using GameLens.Games.Features.GetGame;
 using GameLens.Games.Features.ListGames;
 using Mediator;
@@ -29,6 +30,14 @@ public static class GamesApi
             .WithSummary("Get Game")
             .WithDescription("Retrieves a game by its unique identifier.")
             .Produces<GameDto>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{gameId:guid}", DeleteGame)
+            .WithName("DeleteGame")
+            .WithSummary("Delete Game")
+            .WithDescription("Deletes a game from the catalog by its unique identifier.")
+            .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status404NotFound);
 
@@ -88,6 +97,11 @@ public static class GamesApi
         {
             return InvalidCursor();
         }
+    }
+
+    private static ValueTask<IResult> DeleteGame(Guid gameId, ISender sender, CancellationToken cancellationToken)
+    {
+        return sender.Send(new DeleteGameCommand(gameId), cancellationToken).ToNoContent();
     }
 
     private static ValueTask<IResult> GetGame(Guid gameId, ISender sender, CancellationToken cancellationToken)
