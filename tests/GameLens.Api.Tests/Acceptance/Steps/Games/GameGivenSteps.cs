@@ -14,58 +14,54 @@ public sealed class GameGivenSteps(ScenarioContext context)
     {
         var row = dataTable.Rows[0];
 
+        string Column(string name, string fallback) => dataTable.Header.Contains(name) ? row[name] : fallback;
+
+        var year = Column("Year", "2011");
+
         context.Set(new CreateGameRequest(
-            row["Title"],
-            row["Description"],
-            string.IsNullOrWhiteSpace(row["Year"]) ? 0 : int.Parse(row["Year"]),
-            ParseList(row["Genres"]),
-            ParseList(row["Platforms"]),
-            ParseList(row["Developers"]),
-            ParseList(row["Publishers"])));
-    }
-
-    [Given("a game exists")]
-    public async Task GivenAGameExists()
-    {
-        var request = new CreateGameRequest(
-            "Dark Souls",
-            "Challenging action RPG set in a decaying world.",
-            2011,
-            ["action rpg", "soulslike"],
-            ["pc", "ps4"],
-            ["fromsoftware"],
-            ["bandai namco"]);
-
-        var response = await _client.PostAsJsonAsync("/games", request);
-
-        var game = await response.Content.ReadFromJsonAsync<GameDto>();
-
-        context.Set(request);
-        context.Set(game!.Id);
+            Column("Title", "Dark Souls"),
+            Column("Description", "Challenging action RPG set in a decaying world."),
+            string.IsNullOrWhiteSpace(year) ? 0 : int.Parse(year),
+            ParseList(Column("Genres", "action rpg")),
+            ParseList(Column("Platforms", "pc")),
+            ParseList(Column("Developers", string.Empty)),
+            ParseList(Column("Publishers", string.Empty))));
     }
 
     [Given("{int} games exist")]
     public async Task GivenGamesExist(int count)
     {
-        for (var i = 1; i <= count; i++)
-        {
-            var request = new CreateGameRequest(
-                $"Game {i}",
-                "An action RPG.",
-                2011,
-                ["action rpg"],
-                ["pc"]);
-
-            var response = await _client.PostAsJsonAsync("/games", request);
-
-            response.EnsureSuccessStatusCode();
-        }
+        await CreateGamesAsync(Enumerable.Range(1, count).Select(number => $"Game {number}"));
     }
 
-    [Given("a non existing game id")]
-    public void GivenANonExistingGameId()
+    [Given("games {string}, {string} and {string} exist")]
+    public async Task GivenNamedGamesExist(string first, string second, string third)
+    {
+        await CreateGamesAsync([first, second, third]);
+    }
+
+    [Given("a game that is not in the catalog")]
+    public void GivenAGameThatIsNotInTheCatalog()
     {
         context.Set(Guid.CreateVersion7());
+    }
+
+    private async Task CreateGamesAsync(IEnumerable<string> titles)
+    {
+        var ids = new List<Guid>();
+
+        foreach (var title in titles)
+        {
+            var request = new CreateGameRequest(title, "An action RPG.", 2011, ["action rpg"], ["pc"]);
+
+            var response = await _client.PostAsJsonAsync("/games", request);
+            response.EnsureSuccessStatusCode();
+
+            var game = await response.Content.ReadFromJsonAsync<GameDto>();
+            ids.Add(game!.Id);
+        }
+
+        context.Set(ids);
     }
 
     private static string[] ParseList(string value) =>
