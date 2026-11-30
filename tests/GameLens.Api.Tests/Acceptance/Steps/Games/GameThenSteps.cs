@@ -15,13 +15,16 @@ public sealed class GameThenSteps(ScenarioContext context)
         var response = context.Get<HttpResponseMessage>();
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.Location.ShouldNotBeNull();
     }
 
-    [Then("the created game details should be returned")]
-    public async Task ThenTheCreatedGameDetailsShouldBeReturned()
+    [Then("the game I get should match the game I registered")]
+    public async Task ThenTheGameIGetShouldMatchTheGameIRegistered()
     {
         var request = context.Get<CreateGameRequest>();
         var response = context.Get<HttpResponseMessage>();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var game = await response.Content.ReadFromJsonAsync<GameDto>();
 
@@ -34,31 +37,45 @@ public sealed class GameThenSteps(ScenarioContext context)
         game.Platforms.ShouldBe(request.Platforms);
         game.Developers.ShouldBe(request.Developers ?? []);
         game.Publishers.ShouldBe(request.Publishers ?? []);
-
-        response.Headers.Location.ShouldNotBeNull();
-        response.Headers.Location.OriginalString.ShouldBe($"/games/{game.Id}");
     }
 
-    [Then("the game should be returned")]
-    public async Task ThenTheGameShouldBeReturned()
+    [Then("the game should have genres {string}, platforms {string} and developers {string}")]
+    public async Task ThenTheGameShouldHaveGenresPlatformsAndDevelopers(
+        string genres,
+        string platforms,
+        string developers)
     {
-        var id = context.Get<Guid>();
-        var request = context.Get<CreateGameRequest>();
         var response = context.Get<HttpResponseMessage>();
-
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var game = await response.Content.ReadFromJsonAsync<GameDto>();
 
         game.ShouldNotBeNull();
-        game.Id.ShouldBe(id);
-        game.Title.ShouldBe(request.Title);
-        game.Description.ShouldBe(request.Description);
-        game.Year.ShouldBe(request.Year);
-        game.Genres.ShouldBe(request.Genres);
-        game.Platforms.ShouldBe(request.Platforms);
-        game.Developers.ShouldBe(request.Developers ?? []);
-        game.Publishers.ShouldBe(request.Publishers ?? []);
+        game.Genres.ShouldBe(ParseList(genres));
+        game.Platforms.ShouldBe(ParseList(platforms));
+        game.Developers.ShouldBe(ParseList(developers));
+    }
+
+    [Then("every game I registered should have appeared exactly once")]
+    public void ThenEveryGameIRegisteredShouldHaveAppearedExactlyOnce()
+    {
+        var registeredIds = context.Get<List<Guid>>();
+        var browsedIds = context.Get<List<GameDto>>().Select(game => game.Id).ToList();
+
+        browsedIds.ShouldBeUnique();
+        registeredIds.ShouldBeSubsetOf(browsedIds);
+    }
+
+    [Then("the games {string}, {string} and {string} should be listed in that order")]
+    public void ThenTheGamesShouldBeListedInThatOrder(string first, string second, string third)
+    {
+        string[] expected = [first, second, third];
+
+        var titles = context.Get<List<GameDto>>()
+            .Select(game => game.Title)
+            .Where(expected.Contains)
+            .ToList();
+
+        titles.ShouldBe(expected);
     }
 
     [Then("the game should not be found")]
@@ -68,4 +85,7 @@ public sealed class GameThenSteps(ScenarioContext context)
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
+
+    private static string[] ParseList(string value) =>
+        value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

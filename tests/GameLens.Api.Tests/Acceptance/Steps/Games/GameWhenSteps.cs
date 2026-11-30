@@ -1,4 +1,5 @@
 using GameLens.Api.Apis;
+using GameLens.Games.Contracts;
 using Reqnroll;
 
 namespace GameLens.Api.Tests.Acceptance.Steps.Games;
@@ -18,12 +19,57 @@ public sealed class GameWhenSteps(ScenarioContext context)
         context.Set(response);
     }
 
+    [When("I request the created game")]
+    public async Task WhenIRequestTheCreatedGame()
+    {
+        var location = context.Get<HttpResponseMessage>().Headers.Location;
+
+        var response = await _client.GetAsync(location);
+
+        context.Set(response);
+    }
+
     [When("I request the game")]
     public async Task WhenIRequestTheGame()
     {
         var id = context.Get<Guid>();
 
         var response = await _client.GetAsync($"/games/{id}");
+
+        context.Set(response);
+    }
+
+    [When("I browse the catalog {int} games at a time")]
+    public async Task WhenIBrowseTheCatalog(int pageSize)
+    {
+        var games = new List<GameDto>();
+        string? cursor = null;
+
+        do
+        {
+            var url = cursor is null ? $"/games?pageSize={pageSize}" : $"/games?pageSize={pageSize}&cursor={cursor}";
+            var page = await _client.GetFromJsonAsync<GamesPageResponse>(url);
+
+            games.AddRange(page!.Items);
+            cursor = page.NextCursor;
+        }
+        while (cursor is not null);
+
+        context.Set(games);
+    }
+
+    [When("I browse the catalog with page size {int}")]
+    public async Task WhenIBrowseTheCatalogWithPageSize(int pageSize)
+    {
+        var response = await _client.GetAsync($"/games?pageSize={pageSize}");
+
+        context.Set(response);
+    }
+
+    [When("I browse the catalog with cursor {string}")]
+    public async Task WhenIBrowseTheCatalogWithCursor(string cursor)
+    {
+        var response = await _client.GetAsync($"/games?cursor={Uri.EscapeDataString(cursor)}");
 
         context.Set(response);
     }

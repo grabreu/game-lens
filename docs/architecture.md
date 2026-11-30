@@ -53,3 +53,7 @@ sequenceDiagram
 ```
 
 `GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result.
+
+## Listing
+
+`GET /games` returns one page per request, ordered by title. It uses the Cosmos continuation token instead of page numbers or `OFFSET LIMIT`: each page costs the same RU however far the client has gone, at the price of not being able to jump to a page or count the total. The handler works with the raw Cosmos token; the API encodes it as base64url and exposes it as `nextCursor` (and takes it back as `cursor`), so clients treat it as opaque; a `cursor` that cannot be decoded, or that Cosmos rejects, is a validation error. A `null` `nextCursor` means the last page, and a page can hold fewer items than `pageSize` while a cursor is still returned, so clients follow it until it is `null`.

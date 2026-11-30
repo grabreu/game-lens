@@ -64,4 +64,5 @@ Run `dotnet restore`, `dotnet format --no-restore --verify-no-changes --severity
 ### Open Questions
 
 - TODO: whether the Cosmos database and container are created by Bicep in Azure (the AppHost creates them locally).
-- TODO: a separate HTTP response type, only if the API shape diverges from the module contract (endpoints return `GameDto` directly for now).
+- TODO: a separate HTTP response type for the other endpoints, only if their shape diverges from the module contract (they return `GameDto` directly for now; `GET /games` already returns `GamesPageResponse`, because it exposes `nextCursor`).
+- TODO: in CI (Linux emulator), `ORDER BY` queries return every document in one page and ignore `MaxItemCount`, so the page size of `GET /games` is only verified locally on Windows and not against a real account.

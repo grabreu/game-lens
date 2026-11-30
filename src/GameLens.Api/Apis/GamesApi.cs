@@ -1,8 +1,12 @@
+using System.Net;
 using Desfecho;
+using GameLens.Api.Cursors;
 using GameLens.Games.Contracts;
 using GameLens.Games.Features.CreateGame;
 using GameLens.Games.Features.GetGame;
+using GameLens.Games.Features.ListGames;
 using Mediator;
+using Microsoft.Azure.Cosmos;
 
 namespace GameLens.Api.Apis;
 
@@ -28,6 +32,15 @@ public static class GamesApi
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status404NotFound);
 
+        group.MapGet("/", ListGames)
+            .WithName("ListGames")
+            .WithSummary("List Games")
+            .WithDescription(
+                "Lists games ordered by title, one page at a time. " +
+                "Pass the returned nextCursor as cursor to get the next page; a null nextCursor means the last page.")
+            .Produces<GamesPageResponse>(StatusCodes.Status200OK)
+            .ProducesValidationProblem();
+
         return app;
     }
 
@@ -49,10 +62,44 @@ public static class GamesApi
             .ToCreated(game => $"/games/{game.Id}");
     }
 
+    private static async ValueTask<IResult> ListGames(
+        ISender sender,
+        CancellationToken cancellationToken,
+        int pageSize = 20,
+        string? cursor = null)
+    {
+        if (!CursorCodec.TryDecode(cursor, out var token))
+        {
+            return InvalidCursor();
+        }
+
+        try
+        {
+            var result = await sender.Send(new ListGamesQuery(pageSize, token), cancellationToken);
+
+            return result.Map(page => new GamesPageResponse(
+                page.Items,
+                page.ContinuationToken is { } nextToken
+                    ? CursorCodec.Encode(nextToken)
+                    : null))
+                .ToOk();
+        }
+        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.BadRequest && token is not null)
+        {
+            return InvalidCursor();
+        }
+    }
+
     private static ValueTask<IResult> GetGame(Guid gameId, ISender sender, CancellationToken cancellationToken)
     {
         return sender.Send(new GetGameQuery(gameId), cancellationToken).ToOk();
     }
+
+    private static IResult InvalidCursor() =>
+        Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["Cursor"] = ["The cursor is not valid."]
+        });
 }
 
 public record CreateGameRequest(
@@ -63,3 +110,5 @@ public record CreateGameRequest(
     IReadOnlyList<string> Platforms,
     IReadOnlyList<string>? Developers = null,
     IReadOnlyList<string>? Publishers = null);
+
+public record GamesPageResponse(IReadOnlyList<GameDto> Items, string? NextCursor);
