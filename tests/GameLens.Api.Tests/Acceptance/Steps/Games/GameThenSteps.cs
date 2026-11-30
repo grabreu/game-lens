@@ -26,8 +26,16 @@ public sealed class GameThenSteps(ScenarioContext context)
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
-    [Then("the game I get should match the game I registered")]
-    public async Task ThenTheGameIGetShouldMatchTheGameIRegistered()
+    [Then("the game should be updated")]
+    public void ThenTheGameShouldBeUpdated()
+    {
+        var response = context.Get<HttpResponseMessage>();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Then("the game I get should match the details I sent")]
+    public async Task ThenTheGameIGetShouldMatchTheDetailsISent()
     {
         var request = context.Get<CreateGameRequest>();
         var response = context.Get<HttpResponseMessage>();

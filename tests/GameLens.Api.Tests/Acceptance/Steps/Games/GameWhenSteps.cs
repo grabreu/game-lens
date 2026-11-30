@@ -16,15 +16,37 @@ public sealed class GameWhenSteps(ScenarioContext context)
 
         var response = await _client.PostAsJsonAsync("/games", request);
 
+        if (response.Headers.Location is { } location)
+        {
+            context.Set(location);
+        }
+
         context.Set(response);
     }
 
     [When("I request the created game")]
+    [When("I request the deleted game")]
     public async Task WhenIRequestTheCreatedGame()
     {
-        var location = context.Get<HttpResponseMessage>().Headers.Location;
+        var response = await _client.GetAsync(context.Get<Uri>());
 
-        var response = await _client.GetAsync(location);
+        context.Set(response);
+    }
+
+    [When("I change the created game to the following game data")]
+    public async Task WhenIChangeTheCreatedGame(DataTable dataTable)
+    {
+        var response = await _client.PutAsJsonAsync(context.Get<Uri>(), ChangeTo(dataTable));
+
+        context.Set(response);
+    }
+
+    [When("I change the game to the following game data")]
+    public async Task WhenIChangeTheGame(DataTable dataTable)
+    {
+        var id = context.Get<Guid>();
+
+        var response = await _client.PutAsJsonAsync($"/games/{id}", ChangeTo(dataTable));
 
         context.Set(response);
     }
@@ -32,11 +54,7 @@ public sealed class GameWhenSteps(ScenarioContext context)
     [When("I delete the created game")]
     public async Task WhenIDeleteTheCreatedGame()
     {
-        var location = context.Get<HttpResponseMessage>().Headers.Location!;
-
-        context.Set(location);
-
-        var response = await _client.DeleteAsync(location);
+        var response = await _client.DeleteAsync(context.Get<Uri>());
 
         context.Set(response);
     }
@@ -47,14 +65,6 @@ public sealed class GameWhenSteps(ScenarioContext context)
         var id = context.Get<Guid>();
 
         var response = await _client.DeleteAsync($"/games/{id}");
-
-        context.Set(response);
-    }
-
-    [When("I request the deleted game")]
-    public async Task WhenIRequestTheDeletedGame()
-    {
-        var response = await _client.GetAsync(context.Get<Uri>());
 
         context.Set(response);
     }
@@ -102,5 +112,21 @@ public sealed class GameWhenSteps(ScenarioContext context)
         var response = await _client.GetAsync($"/games?cursor={Uri.EscapeDataString(cursor)}");
 
         context.Set(response);
+    }
+
+    private UpdateGameRequest ChangeTo(DataTable dataTable)
+    {
+        var data = GameTable.ToRequest(dataTable);
+
+        context.Set(data);
+
+        return new UpdateGameRequest(
+            data.Title,
+            data.Description,
+            data.Year,
+            data.Genres,
+            data.Platforms,
+            data.Developers,
+            data.Publishers);
     }
 }

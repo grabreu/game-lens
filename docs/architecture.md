@@ -52,7 +52,7 @@ sequenceDiagram
     end
 ```
 
-`GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result. `DELETE /games/{gameId}` is a point delete by id with the same `404` mapping, and answers `204`.
+`GET /games/{gameId}` follows the same path with a point read by id; Cosmos returning `404` becomes a `NotFound` result. `DELETE /games/{gameId}` is a point delete by id with the same `404` mapping, and answers `204`. `PUT /games/{gameId}` replaces the whole document (a replace, not a patch, so omitted optional lists end up empty) with the same validation and normalization as the create, and a missing game is `404`.
 
 ## Listing
 

@@ -6,6 +6,7 @@ using GameLens.Games.Features.CreateGame;
 using GameLens.Games.Features.DeleteGame;
 using GameLens.Games.Features.GetGame;
 using GameLens.Games.Features.ListGames;
+using GameLens.Games.Features.UpdateGame;
 using Mediator;
 using Microsoft.Azure.Cosmos;
 
@@ -29,6 +30,14 @@ public static class GamesApi
             .WithName("GetGame")
             .WithSummary("Get Game")
             .WithDescription("Retrieves a game by its unique identifier.")
+            .Produces<GameDto>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPut("/{gameId:guid}", UpdateGame)
+            .WithName("UpdateGame")
+            .WithSummary("Update Game")
+            .WithDescription("Replaces all the details of an existing game.")
             .Produces<GameDto>(StatusCodes.Status200OK)
             .ProducesValidationProblem()
             .Produces(StatusCodes.Status404NotFound);
@@ -99,6 +108,25 @@ public static class GamesApi
         }
     }
 
+    private static ValueTask<IResult> UpdateGame(
+        Guid gameId,
+        UpdateGameRequest request,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateGameCommand(
+            gameId,
+            request.Title,
+            request.Description,
+            request.Year,
+            request.Genres,
+            request.Platforms,
+            request.Developers,
+            request.Publishers);
+
+        return sender.Send(command, cancellationToken).ToOk();
+    }
+
     private static ValueTask<IResult> DeleteGame(Guid gameId, ISender sender, CancellationToken cancellationToken)
     {
         return sender.Send(new DeleteGameCommand(gameId), cancellationToken).ToNoContent();
@@ -117,6 +145,15 @@ public static class GamesApi
 }
 
 public record CreateGameRequest(
+    string Title,
+    string Description,
+    int Year,
+    IReadOnlyList<string> Genres,
+    IReadOnlyList<string> Platforms,
+    IReadOnlyList<string>? Developers = null,
+    IReadOnlyList<string>? Publishers = null);
+
+public record UpdateGameRequest(
     string Title,
     string Description,
     int Year,

@@ -17,10 +17,10 @@ public sealed class CreateGameHandler(CosmosContainers containers) : ICommandHan
             Title = command.Title.Trim(),
             Description = command.Description.Trim(),
             Year = command.Year,
-            Genres = [.. Normalize(command.Genres)],
-            Platforms = [.. Normalize(command.Platforms)],
-            Developers = [.. Normalize(command.Developers ?? [])],
-            Publishers = [.. Normalize(command.Publishers ?? [])]
+            Genres = Normalizer.List(command.Genres),
+            Platforms = Normalizer.List(command.Platforms),
+            Developers = Normalizer.List(command.Developers),
+            Publishers = Normalizer.List(command.Publishers)
         };
 
         await containers.Games.CreateItemAsync(
@@ -38,7 +38,4 @@ public sealed class CreateGameHandler(CosmosContainers containers) : ICommandHan
             game.Developers,
             game.Publishers);
     }
-
-    private static string[] Normalize(IEnumerable<string> values) =>
-        [.. values.Select(v => v.Trim().ToLowerInvariant()).Distinct()];
 }

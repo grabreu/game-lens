@@ -12,20 +12,7 @@ public sealed class GameGivenSteps(ScenarioContext context)
     [Given("the following game data")]
     public void GivenTheFollowingGameData(DataTable dataTable)
     {
-        var row = dataTable.Rows[0];
-
-        string Column(string name, string fallback) => dataTable.Header.Contains(name) ? row[name] : fallback;
-
-        var year = Column("Year", "2011");
-
-        context.Set(new CreateGameRequest(
-            Column("Title", "Dark Souls"),
-            Column("Description", "Challenging action RPG set in a decaying world."),
-            string.IsNullOrWhiteSpace(year) ? 0 : int.Parse(year),
-            ParseList(Column("Genres", "action rpg")),
-            ParseList(Column("Platforms", "pc")),
-            ParseList(Column("Developers", string.Empty)),
-            ParseList(Column("Publishers", string.Empty))));
+        context.Set(GameTable.ToRequest(dataTable));
     }
 
     [Given("{int} games exist")]
@@ -63,7 +50,4 @@ public sealed class GameGivenSteps(ScenarioContext context)
 
         context.Set(ids);
     }
-
-    private static string[] ParseList(string value) =>
-        value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
