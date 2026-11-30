@@ -18,6 +18,14 @@ public sealed class GameThenSteps(ScenarioContext context)
         response.Headers.Location.ShouldNotBeNull();
     }
 
+    [Then("the game should be deleted")]
+    public void ThenTheGameShouldBeDeleted()
+    {
+        var response = context.Get<HttpResponseMessage>();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
     [Then("the game I get should match the game I registered")]
     public async Task ThenTheGameIGetShouldMatchTheGameIRegistered()
     {
