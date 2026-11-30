@@ -35,15 +35,21 @@ public abstract class FunctionalTestBase(FunctionalTestFixture fixture)
         return response.Resource;
     }
 
-    protected async ValueTask<Game> CreateGameAsync(string title)
+    protected async ValueTask<Game> CreateGameAsync(Action<Game>? configure = null)
     {
         var containers = fixture.Services.GetRequiredService<CosmosContainers>();
 
         var game = new Game
         {
             Id = Guid.CreateVersion7(),
-            Title = title
+            Title = "Elden Ring",
+            Description = "Open world action RPG.",
+            Genres = ["action rpg"],
+            Platforms = ["pc", "ps5"],
+            Year = 2022
         };
+
+        configure?.Invoke(game);
 
         await containers.Games.CreateItemAsync(
             game,

@@ -4,7 +4,7 @@
 
 Games catalog API with search by meaning ("dark metroidvania") on Azure Cosmos DB, exposing four search engines (simple, full-text, vector, hybrid) as separate endpoints. Portfolio and study project; recreates Product Catalog in a games domain.
 
-Read `README.md` before making changes.
+Read `README.md` before making changes, and `docs/architecture.md` for the domain model and the create flow. Significant, hard-to-reverse decisions are recorded in `docs/adr/`; check it before revisiting one, and add an entry when making a new one.
 
 ## General Rules
 
@@ -56,10 +56,6 @@ Not onboarding material; keep it concise and skimmable.
 Each feature is a slice (`Command` or `Query`, handler, validator) dispatched with Mediator from the endpoint in `GameLens.Api/Apis`. `ValidationBehavior` runs the FluentValidation validators and handlers return Desfecho `Result<GameDto>`, mapping the stored `Game` model to the DTO in the handler; results are mapped to HTTP by Desfecho.AspNetCore.
 
 Target framework, nullable, and implicit usings come from `Directory.Build.props`; package versions come from `Directory.Packages.props`.
-
-### Configuration
-
-The API reads the `Cosmos` section (`DatabaseName`, `GamesContainerName`, and `ConnectionString` or `Endpoint`). All keys are listed in `src/GameLens.Api/appsettings.json`; the AppHost injects `Cosmos__ConnectionString` for the emulator. `ConnectionString` selects Gateway mode (the emulator only supports it); `Endpoint` uses `DefaultAzureCredential` with Direct mode (not verified against Azure yet).
 
 ### Validation
 

@@ -14,13 +14,23 @@ public sealed class GameGivenSteps(ScenarioContext context)
     {
         var row = dataTable.Rows[0];
 
-        context.Set(new CreateGameRequest(row["Title"]));
+        context.Set(new CreateGameRequest(
+            row["Title"],
+            row["Description"],
+            ParseList(row["Genres"]),
+            ParseList(row["Platforms"]),
+            string.IsNullOrWhiteSpace(row["Year"]) ? 0 : int.Parse(row["Year"])));
     }
 
     [Given("a game exists")]
     public async Task GivenAGameExists()
     {
-        var request = new CreateGameRequest("Dark Souls");
+        var request = new CreateGameRequest(
+            "Dark Souls",
+            "Challenging action RPG set in a decaying world.",
+            ["action rpg", "soulslike"],
+            ["pc", "ps4"],
+            2011);
 
         var response = await _client.PostAsJsonAsync("/games", request);
 
@@ -35,4 +45,7 @@ public sealed class GameGivenSteps(ScenarioContext context)
     {
         context.Set(Guid.NewGuid());
     }
+
+    private static string[] ParseList(string value) =>
+        value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
