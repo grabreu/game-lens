@@ -69,20 +69,6 @@ public sealed class ListGamesTests(FunctionalTestFixture fixture) : FunctionalTe
         result.Error.Type.ShouldBe(ErrorType.Validation);
     }
 
-    [Fact]
-    public async Task Send_ShouldReturnError_WhenContinuationTokenIsInvalid()
-    {
-        // Arrange
-        var query = new ListGamesQuery(2, "not-a-valid-token");
-
-        // Act
-        var result = await SendAsync(query);
-
-        // Assert
-        result.IsError.ShouldBeTrue();
-        result.Error.Type.ShouldBe(ErrorType.Validation);
-    }
-
     private async Task<List<GameDto>> ListAllAsync(int pageSize)
     {
         var games = new List<GameDto>();

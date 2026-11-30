@@ -25,9 +25,9 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 |--------|-------|--------|
 | `POST` | `/games` | `201` with the created game and a `Location` header; `400` on validation errors |
 | `GET` | `/games/{gameId}` | `200` with the game; `400` for an empty id; `404` if not found or if the id is not a GUID |
-| `GET` | `/games?pageSize=&continuationToken=` | `200` with `{ items, continuationToken }`, ordered by title; `400` for a `pageSize` outside 1 to 100 or an invalid token |
+| `GET` | `/games?pageSize=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100 or an invalid `cursor` |
 
-The request body of `POST /games` has the game fields without `id`. `pageSize` defaults to 20; pass the returned `continuationToken` to get the next page, and `null` means the last page. The Scalar UI at `/` lists the endpoints.
+The request body of `POST /games` has the game fields without `id`. `pageSize` defaults to 20; pass the returned `nextCursor` as `cursor` to get the next page, and a `null` `nextCursor` means the last page. The Scalar UI at `/` lists the endpoints.
 
 ## Development
 

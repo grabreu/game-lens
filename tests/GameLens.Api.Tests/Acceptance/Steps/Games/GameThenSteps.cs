@@ -68,11 +68,24 @@ public sealed class GameThenSteps(ScenarioContext context)
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var page = await response.Content.ReadFromJsonAsync<GamesPageDto>();
+        var page = await response.Content.ReadFromJsonAsync<GamesPageResponse>();
 
         page.ShouldNotBeNull();
         page.Items.Count.ShouldBe(count);
-        page.ContinuationToken.ShouldNotBeNull();
+        page.NextCursor.ShouldNotBeNull();
+    }
+
+    [Then("the next page of games should be returned")]
+    public async Task ThenTheNextPageOfGamesShouldBeReturned()
+    {
+        var response = context.Get<HttpResponseMessage>();
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var page = await response.Content.ReadFromJsonAsync<GamesPageResponse>();
+
+        page.ShouldNotBeNull();
+        page.Items.ShouldNotBeEmpty();
     }
 
     [Then("the game should not be found")]

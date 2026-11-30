@@ -26,6 +26,24 @@ public sealed class GameWhenSteps(ScenarioContext context)
         context.Set(response);
     }
 
+    [When("I list the next page")]
+    public async Task WhenIListTheNextPage()
+    {
+        var firstPage = await context.Get<HttpResponseMessage>().Content.ReadFromJsonAsync<GamesPageResponse>();
+
+        var response = await _client.GetAsync($"/games?cursor={firstPage!.NextCursor}");
+
+        context.Set(response);
+    }
+
+    [When("I list the games with cursor {string}")]
+    public async Task WhenIListTheGamesWithCursor(string cursor)
+    {
+        var response = await _client.GetAsync($"/games?cursor={Uri.EscapeDataString(cursor)}");
+
+        context.Set(response);
+    }
+
     [When("I request the game")]
     public async Task WhenIRequestTheGame()
     {
