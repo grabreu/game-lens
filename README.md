@@ -29,6 +29,8 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 | `DELETE` | `/games/{gameId}` | `204` with no body; `400` for an empty id; `404` if not found or if the id is not a GUID |
 | `GET` | `/games?pageSize=&title=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100, a blank or over-long `title`, or an invalid `cursor` |
 
+`GET /games/search/vector?q=&top=` finds the games closest in meaning to `q` (for example "dark metroidvania"), best match first: `200` with a list of `{ game, score }` (`score` is the cosine similarity); `top` is 1 to 50 and defaults to 10; `400` for an empty or over-long `q` or a `top` outside the range. Only games with an embedding appear.
+
 The request body of `POST /games` has the game fields without `id`; `PUT /games/{gameId}` takes the same body and replaces the whole game. `pageSize` defaults to 20; `title` keeps only the games whose title contains it, ignoring case (up to 100 characters); pass the returned `nextCursor` as `cursor` to get the next page, and a `null` `nextCursor` means the last page. The Scalar UI at `/` lists the endpoints.
 
 ## Development
