@@ -6,7 +6,7 @@ namespace GameLens.Games.Tests.Unit.Features.ListGames;
 public sealed class ListGamesValidatorTests
 {
     private readonly ListGamesValidator _validator = new();
-    private readonly ListGamesQuery _validQuery = new(20, null);
+    private readonly ListGamesQuery _validQuery = new(20, "dark", null);
 
     [Fact]
     public void Validate_ShouldHaveNoErrors_WhenQueryIsValid()
@@ -29,6 +29,34 @@ public sealed class ListGamesValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(x => x.PageSize);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Validate_ShouldHaveError_WhenTitleIsBlank(string title)
+    {
+        // Arrange
+        var query = _validQuery with { Title = title };
+
+        // Act
+        var result = _validator.TestValidate(query);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Title);
+    }
+
+    [Fact]
+    public void Validate_ShouldHaveError_WhenTitleExceedsMaximumLength()
+    {
+        // Arrange
+        var query = _validQuery with { Title = new string('a', 101) };
+
+        // Act
+        var result = _validator.TestValidate(query);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Title);
     }
 
     [Fact]

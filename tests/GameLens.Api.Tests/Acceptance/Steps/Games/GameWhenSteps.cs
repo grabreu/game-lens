@@ -98,6 +98,38 @@ public sealed class GameWhenSteps(ScenarioContext context)
         context.Set(games);
     }
 
+    [When("I search the catalog for {string}")]
+    public async Task WhenISearchTheCatalogFor(string title)
+    {
+        var games = new List<GameDto>();
+        string? cursor = null;
+
+        do
+        {
+            var url = $"/games?pageSize=2&title={Uri.EscapeDataString(title)}";
+            if (cursor is not null)
+            {
+                url += $"&cursor={cursor}";
+            }
+
+            var page = await _client.GetFromJsonAsync<GamesPageResponse>(url);
+
+            games.AddRange(page!.Items);
+            cursor = page.NextCursor;
+        }
+        while (cursor is not null);
+
+        context.Set(games);
+    }
+
+    [When("I search the catalog with a blank title")]
+    public async Task WhenISearchTheCatalogWithABlankTitle()
+    {
+        var response = await _client.GetAsync("/games?title=%20%20");
+
+        context.Set(response);
+    }
+
     [When("I browse the catalog with page size {int}")]
     public async Task WhenIBrowseTheCatalogWithPageSize(int pageSize)
     {

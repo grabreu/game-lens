@@ -86,6 +86,15 @@ Scenario: The catalog lists games alphabetically
   When I browse the catalog 2 games at a time
   Then the games "Alan Wake", "Metroid" and "Zelda" should be listed in that order
 
+Scenario: A game can be found by part of its title
+  Given games "Zorblax Quest", "The ZORBLAX Saga" and "Unrelated Game" exist
+  When I search the catalog for "zorblax"
+  Then only the games "The ZORBLAX Saga" and "Zorblax Quest" should be found
+
+Scenario: A search with a blank title is rejected
+  When I search the catalog with a blank title
+  Then a validation error should occur for "Title"
+
 Scenario: A page size outside the allowed range is rejected
   When I browse the catalog with page size 0
   Then a validation error should occur for "PageSize"

@@ -94,6 +94,14 @@ public sealed class GameThenSteps(ScenarioContext context)
         titles.ShouldBe(expected);
     }
 
+    [Then("only the games {string} and {string} should be found")]
+    public void ThenOnlyTheGamesShouldBeFound(string first, string second)
+    {
+        var titles = context.Get<List<GameDto>>().Select(game => game.Title).ToList();
+
+        titles.ShouldBe([first, second]);
+    }
+
     [Then("the game should not be found")]
     public void ThenTheGameShouldNotBeFound()
     {

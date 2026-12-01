@@ -27,9 +27,9 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 | `GET` | `/games/{gameId}` | `200` with the game; `400` for an empty id; `404` if not found or if the id is not a GUID |
 | `PUT` | `/games/{gameId}` | `200` with the updated game; `400` on validation errors; `404` if not found or if the id is not a GUID |
 | `DELETE` | `/games/{gameId}` | `204` with no body; `400` for an empty id; `404` if not found or if the id is not a GUID |
-| `GET` | `/games?pageSize=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100 or an invalid `cursor` |
+| `GET` | `/games?pageSize=&title=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100, a blank or over-long `title`, or an invalid `cursor` |
 
-The request body of `POST /games` has the game fields without `id`; `PUT /games/{gameId}` takes the same body and replaces the whole game. `pageSize` defaults to 20; pass the returned `nextCursor` as `cursor` to get the next page, and a `null` `nextCursor` means the last page. The Scalar UI at `/` lists the endpoints.
+The request body of `POST /games` has the game fields without `id`; `PUT /games/{gameId}` takes the same body and replaces the whole game. `pageSize` defaults to 20; `title` keeps only the games whose title contains it, ignoring case (up to 100 characters); pass the returned `nextCursor` as `cursor` to get the next page, and a `null` `nextCursor` means the last page. The Scalar UI at `/` lists the endpoints.
 
 ## Development
 

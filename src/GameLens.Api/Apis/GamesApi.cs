@@ -55,6 +55,7 @@ public static class GamesApi
             .WithSummary("List Games")
             .WithDescription(
                 "Lists games ordered by title, one page at a time. " +
+                "Pass title to keep only games whose title contains it, ignoring case. " +
                 "Pass the returned nextCursor as cursor to get the next page; a null nextCursor means the last page.")
             .Produces<GamesPageResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem();
@@ -84,6 +85,7 @@ public static class GamesApi
         ISender sender,
         CancellationToken cancellationToken,
         int pageSize = 20,
+        string? title = null,
         string? cursor = null)
     {
         if (!CursorCodec.TryDecode(cursor, out var token))
@@ -93,7 +95,7 @@ public static class GamesApi
 
         try
         {
-            var result = await sender.Send(new ListGamesQuery(pageSize, token), cancellationToken);
+            var result = await sender.Send(new ListGamesQuery(pageSize, title, token), cancellationToken);
 
             return result.Map(page => new GamesPageResponse(
                 page.Items,
