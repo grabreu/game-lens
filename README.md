@@ -45,6 +45,10 @@ The functional and acceptance tests start their own Cosmos DB emulator container
 dotnet test
 ```
 
+## Dataset
+
+[data/games.json](data/games.json) has 1,126 games. Title, year, developers, publishers, platforms and genres come from Wikidata (CC0): 1,000 games picked by the number of Wikipedia languages with an article about the game (15 or more), plus 126 well-known games added by hand from Wikidata lookups. A few missing developers and publishers were filled from memory. Platforms and genres were reviewed from memory and may contain errors. The descriptions are original, written by an LLM, and may be inaccurate.
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
