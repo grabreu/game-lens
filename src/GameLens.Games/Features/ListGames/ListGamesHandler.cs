@@ -14,8 +14,13 @@ public sealed class ListGamesHandler(CosmosContainers containers)
     {
         var options = new QueryRequestOptions { MaxItemCount = query.PageSize };
 
+        var definition = query.Title is null
+            ? new QueryDefinition("SELECT * FROM c ORDER BY c.title, c.id")
+            : new QueryDefinition("SELECT * FROM c WHERE CONTAINS(c.title, @title, true) ORDER BY c.title, c.id")
+                .WithParameter("@title", query.Title.Trim());
+
         using var iterator = containers.Games.GetItemQueryIterator<Game>(
-            new QueryDefinition("SELECT * FROM c ORDER BY c.title, c.id"),
+            definition,
             query.ContinuationToken,
             options);
 

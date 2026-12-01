@@ -8,5 +8,10 @@ public sealed class ListGamesValidator : AbstractValidator<ListGamesQuery>
     {
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100);
+
+        RuleFor(x => x.Title)
+            .NotEmpty()
+            .MaximumLength(100)
+            .When(x => x.Title is not null);
     }
 }
