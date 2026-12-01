@@ -33,7 +33,7 @@ The request body of `POST /games` has the game fields without `id`; `PUT /games/
 
 ## Development
 
-Requires the .NET 11 SDK, Docker and the Aspire CLI. The AppHost starts the Cosmos DB emulator (persistent container) with the `gamelens` database and the `games` container (partition key `/id`), and passes the connection string to the API:
+Requires the .NET 11 SDK, Docker and the Aspire CLI. The AppHost starts the Cosmos DB emulator (persistent container) with the `gamelens` database and the `games` container (partition key `/id`), and an Ollama container (persistent, with a data volume) serving the `nomic-embed-text` embedding model (768 dimensions), and passes both to the API as configuration:
 
 ```powershell
 dotnet run --project src/GameLens.AppHost --launch-profile https

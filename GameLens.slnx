@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/Embeddings Module/">
+    <Project Path="src/GameLens.Embeddings.Contracts/GameLens.Embeddings.Contracts.csproj" Id="32994116-4227-41e4-acde-4c10e33c86ea" />
+    <Project Path="src/GameLens.Embeddings/GameLens.Embeddings.csproj" Id="ec42e6f8-19be-47e5-9fba-25225f73b440" />
+    <Project Path="tests/GameLens.Embeddings.Tests/GameLens.Embeddings.Tests.csproj" Id="f8e89926-414c-477c-8667-72b6b7d1fee5" />
+  </Folder>
   <Folder Name="/Games Module/">
     <Project Path="src/GameLens.Games.Contracts/GameLens.Games.Contracts.csproj" Id="4e9a55c1-92e0-4931-89bd-8fb7a4944de1" />
     <Project Path="src/GameLens.Games/GameLens.Games.csproj" Id="0946ddb4-f47e-4b9a-a519-49aeee26fa5a" />

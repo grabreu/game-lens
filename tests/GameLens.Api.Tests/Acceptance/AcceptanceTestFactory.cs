@@ -8,5 +8,9 @@ public sealed class AcceptanceTestFactory(string connectionString) : WebApplicat
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Cosmos:ConnectionString", connectionString);
+        builder.UseSetting("Embeddings:Provider", "Ollama");
+        builder.UseSetting("Embeddings:Endpoint", "http://localhost:11434/v1/");
+        builder.UseSetting("Embeddings:Model", "nomic-embed-text");
+        builder.UseSetting("Embeddings:Dimensions", "768");
     }
 }
