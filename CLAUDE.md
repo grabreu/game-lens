@@ -53,6 +53,7 @@ Not onboarding material; keep it concise and skimmable.
 - `src/GameLens.Embeddings`: text embeddings (`AddEmbeddingsModuleServices`); wraps `IEmbeddingGenerator` and picks Azure OpenAI or Ollama by the `Embeddings` configuration section. See `docs/adr/0002-embeddings-module-and-model.md`.
 - `src/GameLens.Embeddings.Contracts`: embeddings module public contract (`IEmbeddingService`, no packages).
 - `infra/`: Bicep for the Azure side, deployed manually with `az deployment group create`: `main.bicep` calls `modules/cosmos.bicep`, which creates the `gamelens` database and `games` container (vector and full-text policies) in the shared account provisioned by azure-infra.
+- `scripts/seed-games.ps1`: loads `data/games.json` through the API, skipping titles already present.
 - `tests/GameLens.Embeddings.Tests`: xUnit v3 unit tests for the embeddings module with a fake generator; no provider is called.
 - `tests/GameLens.Games.Tests`: xUnit v3 tests for the games module. `Unit/` covers validators; `Functional/` sends commands and queries through Mediator against a Cosmos DB emulator container (Testcontainers, needs Docker) shared by all functional tests via `FunctionalTestFixture`. Both mirror `Features/<Feature>/`.
 - `tests/GameLens.Api.Tests`: acceptance tests for the API over HTTP with Reqnroll (Gherkin) on xUnit v3. Features live in `Acceptance/Features/`, step definitions in `Acceptance/Steps/` (`Common/` for shared steps, `Games/` split into Given, When and Then). `AcceptanceTestHooks` starts one Cosmos DB emulator container (Testcontainers, needs Docker) and one `AcceptanceTestFactory` for the whole run. Generated `*.feature.cs` files are git-ignored.
@@ -67,7 +68,7 @@ Run `dotnet restore`, `dotnet format --no-restore --verify-no-changes --severity
 
 ### Open Questions
 
-- TODO: verify the full-text and hybrid queries against the Azure account (the emulator lacks `FullTextScore` and RRF, so they have no automated tests) and whether the account needs a feature enabled for the full-text policy.
+- TODO: the full-text and hybrid queries have no automated tests (the emulator lacks `FullTextScore` and RRF); they were only checked by hand against the Azure deployment.
+- TODO: the deployed API has no rate limiting and its write endpoints are open.
 - TODO: a separate HTTP response type for the other endpoints, only if their shape diverges from the module contract (they return `GameDto` directly for now; `GET /games` already returns `GamesPageResponse`, because it exposes `nextCursor`).
-- TODO: the vector search is not yet verified against the Azure container, which uses `quantizedFlat` with `/embedding/*` excluded from the indexing policy (the emulator only accepts `diskANN` without the exclusion).
 - TODO: in CI (Linux emulator), `ORDER BY` queries return every document in one page and ignore `MaxItemCount`, so the page size of `GET /games` is only verified locally on Windows and not against a real account.
