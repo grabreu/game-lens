@@ -6,6 +6,7 @@ using GameLens.Games.Features.CreateGame;
 using GameLens.Games.Features.DeleteGame;
 using GameLens.Games.Features.GetGame;
 using GameLens.Games.Features.ListGames;
+using GameLens.Games.Features.SearchGamesByVector;
 using GameLens.Games.Features.UpdateGame;
 using Mediator;
 using Microsoft.Azure.Cosmos;
@@ -60,6 +61,15 @@ public static class GamesApi
             .Produces<GamesPageResponse>(StatusCodes.Status200OK)
             .ProducesValidationProblem();
 
+        group.MapGet("/search/vector", SearchGamesByVector)
+            .WithName("SearchGamesByVector")
+            .WithSummary("Search Games By Meaning")
+            .WithDescription(
+                "Finds the games closest in meaning to the text, best match first, using vector search. " +
+                "Top is the number of games to return (1 to 50, default 10); score is the cosine similarity.")
+            .Produces<IReadOnlyList<GameSearchResultDto>>(StatusCodes.Status200OK)
+            .ProducesValidationProblem();
+
         return app;
     }
 
@@ -108,6 +118,15 @@ public static class GamesApi
         {
             return InvalidCursor();
         }
+    }
+
+    private static ValueTask<IResult> SearchGamesByVector(
+        ISender sender,
+        CancellationToken cancellationToken,
+        string? q = null,
+        int top = 10)
+    {
+        return sender.Send(new SearchGamesByVectorQuery(q ?? string.Empty, top), cancellationToken).ToOk();
     }
 
     private static ValueTask<IResult> UpdateGame(

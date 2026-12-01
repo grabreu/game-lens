@@ -35,7 +35,23 @@ public sealed class FunctionalTestFixture : IAsyncLifetime
         var client = _host.Services.GetRequiredService<CosmosClient>();
 
         var database = await client.CreateDatabaseIfNotExistsAsync(options.DatabaseName);
-        await database.Database.CreateContainerIfNotExistsAsync(options.GamesContainerName, "/id");
+        var containerProperties = new ContainerProperties(options.GamesContainerName, "/id")
+        {
+            VectorEmbeddingPolicy = new VectorEmbeddingPolicy(
+            [
+                new()
+                {
+                    Path = "/embedding",
+                    DataType = VectorDataType.Float32,
+                    DistanceFunction = DistanceFunction.Cosine,
+                    Dimensions = FakeEmbeddingService.Dimensions
+                }
+            ])
+        };
+        containerProperties.IndexingPolicy.VectorIndexes.Add(
+            new VectorIndexPath { Path = "/embedding", Type = VectorIndexType.DiskANN });
+
+        await database.Database.CreateContainerIfNotExistsAsync(containerProperties);
     }
 
     public async ValueTask DisposeAsync()

@@ -68,5 +68,6 @@ Run `dotnet restore`, `dotnet format --no-restore --verify-no-changes --severity
 
 - TODO: whether the Cosmos database and container are created by Bicep in Azure (the AppHost creates them locally).
 - TODO: a separate HTTP response type for the other endpoints, only if their shape diverges from the module contract (they return `GameDto` directly for now; `GET /games` already returns `GamesPageResponse`, because it exposes `nextCursor`).
+- TODO: in Azure the vector index is planned as `quantizedFlat` with `/embedding/*` excluded from the indexing policy (the emulator only accepts `diskANN` without the exclusion); the container is created by the AppHost locally and its Azure creation (Bicep) is not done.
 - TODO: the Azure OpenAI path of the embeddings module (`Embeddings:Provider=AzureOpenAI`, Entra ID, `text-embedding-3-small` in the shared Foundry account) is only covered by unit tests with a fake generator; it was not run against the real deployment. The Ollama path was verified locally (768 dimensions).
 - TODO: in CI (Linux emulator), `ORDER BY` queries return every document in one page and ignore `MaxItemCount`, so the page size of `GET /games` is only verified locally on Windows and not against a real account.

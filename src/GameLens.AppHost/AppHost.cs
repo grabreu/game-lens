@@ -1,10 +1,26 @@
+using Microsoft.Azure.Cosmos;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var cosmos = builder.AddAzureCosmosDB("cosmos")
     .RunAsEmulator(emulator => emulator.WithLifetime(ContainerLifetime.Persistent));
 
 var gamesDb = cosmos.AddCosmosDatabase("gamelens");
-gamesDb.AddContainer("games", "/id");
+const int embeddingDimensions = 768;
+
+var games = gamesDb.AddContainer("games", "/id");
+games.Resource.ContainerProperties.VectorEmbeddingPolicy = new VectorEmbeddingPolicy(
+    [
+        new()
+        {
+            Path = "/embedding",
+            DataType = VectorDataType.Float32,
+            DistanceFunction = DistanceFunction.Cosine,
+            Dimensions = embeddingDimensions
+        }
+    ]);
+games.Resource.ContainerProperties.IndexingPolicy.VectorIndexes.Add(
+    new VectorIndexPath { Path = "/embedding", Type = VectorIndexType.DiskANN });
 
 const string embeddingModel = "nomic-embed-text";
 
@@ -18,7 +34,7 @@ builder.AddDotnetProject("api", "../GameLens.Api/GameLens.Api.csproj")
     .WithEnvironment("Embeddings__Provider", "Ollama")
     .WithEnvironment("Embeddings__Endpoint", ReferenceExpression.Create($"{ollama.GetEndpoint("http")}/v1/"))
     .WithEnvironment("Embeddings__Model", embeddingModel)
-    .WithEnvironment("Embeddings__Dimensions", "768")
+    .WithEnvironment("Embeddings__Dimensions", embeddingDimensions.ToString())
     .WaitFor(gamesDb)
     .WaitFor(embedding);
 
