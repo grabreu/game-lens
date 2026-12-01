@@ -6,9 +6,21 @@ var cosmos = builder.AddAzureCosmosDB("cosmos")
 var gamesDb = cosmos.AddCosmosDatabase("gamelens");
 gamesDb.AddContainer("games", "/id");
 
+const string embeddingModel = "nomic-embed-text";
+
+var ollama = builder.AddOllama("ollama")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithDataVolume();
+var embedding = ollama.AddModel(embeddingModel);
+
 builder.AddDotnetProject("api", "../GameLens.Api/GameLens.Api.csproj")
     .WithEnvironment("Cosmos__ConnectionString", cosmos.Resource.ConnectionStringExpression)
-    .WaitFor(gamesDb);
+    .WithEnvironment("Embeddings__Provider", "Ollama")
+    .WithEnvironment("Embeddings__Endpoint", ReferenceExpression.Create($"{ollama.GetEndpoint("http")}/v1/"))
+    .WithEnvironment("Embeddings__Model", embeddingModel)
+    .WithEnvironment("Embeddings__Dimensions", "768")
+    .WaitFor(gamesDb)
+    .WaitFor(embedding);
 
 var app = builder.Build();
 

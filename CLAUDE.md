@@ -50,6 +50,9 @@ Not onboarding material; keep it concise and skimmable.
 - `src/GameLens.ServiceDefaults`: shared Aspire defaults (telemetry, health checks, resilience, service discovery).
 - `src/GameLens.Games`: games module implementation (features by slice under `Features/`, Cosmos access under `Data/`, registered by `AddGamesModuleServices`).
 - `src/GameLens.Games.Contracts`: games module public contracts (`GameDto`).
+- `src/GameLens.Embeddings`: text embeddings (`AddEmbeddingsModuleServices`); wraps `IEmbeddingGenerator` and picks Azure OpenAI or Ollama by the `Embeddings` configuration section. See `docs/adr/0002-embeddings-module-and-model.md`.
+- `src/GameLens.Embeddings.Contracts`: embeddings module public contract (`IEmbeddingService`, no packages).
+- `tests/GameLens.Embeddings.Tests`: xUnit v3 unit tests for the embeddings module with a fake generator; no provider is called.
 - `tests/GameLens.Games.Tests`: xUnit v3 tests for the games module. `Unit/` covers validators; `Functional/` sends commands and queries through Mediator against a Cosmos DB emulator container (Testcontainers, needs Docker) shared by all functional tests via `FunctionalTestFixture`. Both mirror `Features/<Feature>/`.
 - `tests/GameLens.Api.Tests`: acceptance tests for the API over HTTP with Reqnroll (Gherkin) on xUnit v3. Features live in `Acceptance/Features/`, step definitions in `Acceptance/Steps/` (`Common/` for shared steps, `Games/` split into Given, When and Then). `AcceptanceTestHooks` starts one Cosmos DB emulator container (Testcontainers, needs Docker) and one `AcceptanceTestFactory` for the whole run. Generated `*.feature.cs` files are git-ignored.
 
@@ -65,4 +68,5 @@ Run `dotnet restore`, `dotnet format --no-restore --verify-no-changes --severity
 
 - TODO: whether the Cosmos database and container are created by Bicep in Azure (the AppHost creates them locally).
 - TODO: a separate HTTP response type for the other endpoints, only if their shape diverges from the module contract (they return `GameDto` directly for now; `GET /games` already returns `GamesPageResponse`, because it exposes `nextCursor`).
+- TODO: the Azure OpenAI path of the embeddings module (`Embeddings:Provider=AzureOpenAI`, Entra ID, `text-embedding-3-small` in the shared Foundry account) is only covered by unit tests with a fake generator; it was not run against the real deployment. The Ollama path was verified locally (768 dimensions).
 - TODO: in CI (Linux emulator), `ORDER BY` queries return every document in one page and ignore `MaxItemCount`, so the page size of `GET /games` is only verified locally on Windows and not against a real account.

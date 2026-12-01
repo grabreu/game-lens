@@ -1,4 +1,5 @@
 using GameLens.Api.Apis;
+using GameLens.Embeddings;
 using GameLens.Games;
 using GameLens.ServiceDefaults;
 using Microsoft.OpenApi;
@@ -28,6 +29,7 @@ builder.Services.AddOpenApi(options =>
     });
 });
 
+builder.AddEmbeddingsModuleServices();
 builder.AddGamesModuleServices();
 
 var app = builder.Build();
