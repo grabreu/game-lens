@@ -67,6 +67,18 @@ resource games 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@20
             path: '/embedding/*'
           }
         ]
+        compositeIndexes: [
+          [
+            {
+              path: '/title'
+              order: 'ascending'
+            }
+            {
+              path: '/id'
+              order: 'ascending'
+            }
+          ]
+        ]
         vectorIndexes: [
           {
             path: '/embedding'
