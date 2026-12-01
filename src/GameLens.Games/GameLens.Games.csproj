@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GameLens.Embeddings.Contracts\GameLens.Embeddings.Contracts.csproj" />
     <ProjectReference Include="..\GameLens.Games.Contracts\GameLens.Games.Contracts.csproj" />
   </ItemGroup>
 

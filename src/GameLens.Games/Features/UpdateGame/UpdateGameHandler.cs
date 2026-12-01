@@ -1,5 +1,6 @@
 using System.Net;
 using Desfecho;
+using GameLens.Embeddings.Contracts;
 using GameLens.Games.Contracts;
 using GameLens.Games.Data;
 using GameLens.Games.Models;
@@ -8,7 +9,8 @@ using Microsoft.Azure.Cosmos;
 
 namespace GameLens.Games.Features.UpdateGame;
 
-public sealed class UpdateGameHandler(CosmosContainers containers) : ICommandHandler<UpdateGameCommand, Result<GameDto>>
+public sealed class UpdateGameHandler(CosmosContainers containers, IEmbeddingService embeddings)
+    : ICommandHandler<UpdateGameCommand, Result<GameDto>>
 {
     public async ValueTask<Result<GameDto>> Handle(UpdateGameCommand command, CancellationToken cancellationToken)
     {
@@ -23,6 +25,8 @@ public sealed class UpdateGameHandler(CosmosContainers containers) : ICommandHan
             Developers = Normalizer.List(command.Developers),
             Publishers = Normalizer.List(command.Publishers)
         };
+
+        game.Embedding = await embeddings.EmbedAsync(GameEmbeddingText.From(game), cancellationToken);
 
         var id = game.Id.ToString();
 

@@ -23,9 +23,9 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 
 | Method | Route | Result |
 |--------|-------|--------|
-| `POST` | `/games` | `201` with the created game and a `Location` header; `400` on validation errors |
+| `POST` | `/games` | `201` with the created game and a `Location` header; `400` on validation errors; `500` if the embedding cannot be generated |
 | `GET` | `/games/{gameId}` | `200` with the game; `400` for an empty id; `404` if not found or if the id is not a GUID |
-| `PUT` | `/games/{gameId}` | `200` with the updated game; `400` on validation errors; `404` if not found or if the id is not a GUID |
+| `PUT` | `/games/{gameId}` | `200` with the updated game; `400` on validation errors; `404` if not found or if the id is not a GUID; `500` if the embedding cannot be generated |
 | `DELETE` | `/games/{gameId}` | `204` with no body; `400` for an empty id; `404` if not found or if the id is not a GUID |
 | `GET` | `/games?pageSize=&title=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100, a blank or over-long `title`, or an invalid `cursor` |
 

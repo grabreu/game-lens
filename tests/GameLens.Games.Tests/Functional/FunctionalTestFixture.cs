@@ -1,3 +1,4 @@
+using GameLens.Embeddings.Contracts;
 using GameLens.Games.Data;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +24,8 @@ public sealed class FunctionalTestFixture : IAsyncLifetime
         builder.Configuration["Cosmos:DatabaseName"] = "gamelens";
         builder.Configuration["Cosmos:GamesContainerName"] = "games";
         builder.Configuration["Cosmos:ConnectionString"] = _container.GetConnectionString();
+
+        builder.Services.AddSingleton<IEmbeddingService, FakeEmbeddingService>();
 
         builder.AddGamesModuleServices();
 
