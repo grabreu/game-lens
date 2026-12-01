@@ -66,3 +66,9 @@ sequenceDiagram
 `GET /games/search/vector?q=&top=` embeds `q` with `IEmbeddingService` and runs `SELECT TOP @top ... VectorDistance(c.embedding, @embedding) AS score ... ORDER BY VectorDistance(c.embedding, @embedding)`, so the closest games come first. There is no cursor: it is a ranking of the best `top` matches, not a list to walk. The projection leaves the embedding out. `score` is the cosine similarity (higher is closer).
 
 The container needs a vector policy on `/embedding` (float32, cosine, the dimensions of the embedding model) and a vector index. The AppHost and the functional test fixture create it with a `diskANN` index, the only type the emulator accepts, and without excluding `/embedding/*` from the indexing policy, which the emulator also requires. The policy cannot be changed on an existing container: after changing the model or its dimensions the local container has to be recreated. Games saved before the embedding existed have no vector and never appear in the results.
+
+## Full-Text and Hybrid Search
+
+`GET /games/search/fulltext` and `GET /games/search/hybrid` take `q` and `top` like the vector search. The words of `q` (distinct, at most 10) become parameters `@term0`, `@term1`, ... passed to `FullTextScore`. Full-text is `ORDER BY RANK RRF(FullTextScore(c.title, ...), FullTextScore(c.description, ...))`; hybrid adds `VectorDistance(c.embedding, @embedding)` as a third RRF component. `FullTextScore` and RRF can only appear in `ORDER BY RANK`, so the results are plain games without a score.
+
+The container needs a full-text policy and full-text indexes on `/title` and `/description` (`en-US`), besides the vector policy. The Cosmos DB emulator supports neither `FullTextScore` nor RRF, so these queries have no automated tests and the AppHost container does not define the full-text policy; the Azure container is created by [infra/](../infra/). TODO: verify both queries against the Azure account.

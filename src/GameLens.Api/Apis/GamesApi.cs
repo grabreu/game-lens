@@ -6,7 +6,9 @@ using GameLens.Games.Features.CreateGame;
 using GameLens.Games.Features.DeleteGame;
 using GameLens.Games.Features.GetGame;
 using GameLens.Games.Features.ListGames;
+using GameLens.Games.Features.SearchGamesByFullText;
 using GameLens.Games.Features.SearchGamesByVector;
+using GameLens.Games.Features.SearchGamesHybrid;
 using GameLens.Games.Features.UpdateGame;
 using Mediator;
 using Microsoft.Azure.Cosmos;
@@ -70,6 +72,24 @@ public static class GamesApi
             .Produces<IReadOnlyList<GameSearchResultDto>>(StatusCodes.Status200OK)
             .ProducesValidationProblem();
 
+        group.MapGet("/search/fulltext", SearchGamesByFullText)
+            .WithName("SearchGamesByFullText")
+            .WithSummary("Search Games By Keywords")
+            .WithDescription(
+                "Finds the games whose title or description best match the words of the text, best match first, " +
+                "using full-text search (BM25). Top is the number of games to return (1 to 50, default 10).")
+            .Produces<IReadOnlyList<GameDto>>(StatusCodes.Status200OK)
+            .ProducesValidationProblem();
+
+        group.MapGet("/search/hybrid", SearchGamesHybrid)
+            .WithName("SearchGamesHybrid")
+            .WithSummary("Search Games By Keywords And Meaning")
+            .WithDescription(
+                "Combines full-text and vector search with Reciprocal Rank Fusion, best match first. " +
+                "Top is the number of games to return (1 to 50, default 10).")
+            .Produces<IReadOnlyList<GameDto>>(StatusCodes.Status200OK)
+            .ProducesValidationProblem();
+
         return app;
     }
 
@@ -127,6 +147,24 @@ public static class GamesApi
         int top = 10)
     {
         return sender.Send(new SearchGamesByVectorQuery(q ?? string.Empty, top), cancellationToken).ToOk();
+    }
+
+    private static ValueTask<IResult> SearchGamesByFullText(
+        ISender sender,
+        CancellationToken cancellationToken,
+        string? q = null,
+        int top = 10)
+    {
+        return sender.Send(new SearchGamesByFullTextQuery(q ?? string.Empty, top), cancellationToken).ToOk();
+    }
+
+    private static ValueTask<IResult> SearchGamesHybrid(
+        ISender sender,
+        CancellationToken cancellationToken,
+        string? q = null,
+        int top = 10)
+    {
+        return sender.Send(new SearchGamesHybridQuery(q ?? string.Empty, top), cancellationToken).ToOk();
     }
 
     private static ValueTask<IResult> UpdateGame(

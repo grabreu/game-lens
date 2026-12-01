@@ -5,7 +5,7 @@
 
 Games catalog API with search by meaning ("dark metroidvania") on Azure Cosmos DB, exposing four search engines as separate endpoints: simple, full-text, vector and hybrid.
 
-> Status: in development. Only create, get by id, list, update and delete are implemented; the search engines are not.
+> Status: in development. Catalog CRUD, the title filter and vector search are implemented and verified. Full-text and hybrid search are implemented but not yet verified, because the Cosmos DB emulator does not support them.
 
 ## Tech stack
 
@@ -30,6 +30,8 @@ See [docs/architecture.md](docs/architecture.md) for the domain model and the cr
 | `GET` | `/games?pageSize=&title=&cursor=` | `200` with `{ items, nextCursor }`, ordered by title; `400` for a `pageSize` outside 1 to 100, a blank or over-long `title`, or an invalid `cursor` |
 
 `GET /games/search/vector?q=&top=` finds the games closest in meaning to `q` (for example "dark metroidvania"), best match first: `200` with a list of `{ game, score }` (`score` is the cosine similarity); `top` is 1 to 50 and defaults to 10; `400` for an empty or over-long `q` or a `top` outside the range. Only games with an embedding appear.
+
+`GET /games/search/fulltext?q=&top=` ranks the games by how well their title and description match the words of `q` (BM25), and `GET /games/search/hybrid?q=&top=` fuses that ranking with the vector one (Reciprocal Rank Fusion). Both return `200` with a list of games, best match first, without a score; `q` and `top` follow the same rules as the vector search. Neither runs against the emulator: they need the Azure account, whose container is defined in [infra/](infra/). TODO: not yet verified.
 
 The request body of `POST /games` has the game fields without `id`; `PUT /games/{gameId}` takes the same body and replaces the whole game. `pageSize` defaults to 20; `title` keeps only the games whose title contains it, ignoring case (up to 100 characters); pass the returned `nextCursor` as `cursor` to get the next page, and a `null` `nextCursor` means the last page. The Scalar UI at `/` lists the endpoints.
 
