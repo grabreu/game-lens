@@ -38,6 +38,7 @@ public sealed class UpdateGameTests(FunctionalTestFixture fixture) : FunctionalT
         savedGame.Platforms.ShouldBe(command.Platforms);
         savedGame.Developers.ShouldBe(command.Developers);
         savedGame.Publishers.ShouldBe(command.Publishers);
+        savedGame.Embedding.Length.ShouldBe(FakeEmbeddingService.Dimensions);
     }
 
     [Fact]

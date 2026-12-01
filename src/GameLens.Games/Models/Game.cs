@@ -10,4 +10,5 @@ public sealed class Game
     public List<string> Platforms { get; set; } = [];
     public List<string> Developers { get; set; } = [];
     public List<string> Publishers { get; set; } = [];
+    public float[] Embedding { get; set; } = [];
 }
